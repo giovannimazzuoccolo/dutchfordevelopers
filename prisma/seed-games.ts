@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
+import { extractMetaFromVue } from "./games-meta";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -13,34 +14,6 @@ if (!connectionString) {
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
-
-function extractMetaFromVue(fileContent: string) {
-  const titleMatch = fileContent.match(/<UITitle\s+([^>]*)\/>/);
-  let name: string | undefined;
-
-  if (titleMatch?.[1]) {
-    const props = titleMatch[1];
-    const orange = props.match(/orange\s*=\s*"([^"]+)"/);
-    const blue = props.match(/blue\s*=\s*"([^"]+)"/);
-
-    if (orange?.[1] && blue?.[1]) {
-      name = `${orange[1]} ${blue[1]}`;
-    } else if (orange?.[1]) {
-      name = orange[1];
-    }
-  }
-
-  let description: string | undefined;
-  const pMatch = fileContent.match(/<p[^>]*>\s*([\s\S]{10,}?)<\/p>/);
-  if (pMatch?.[1]) {
-    description = pMatch[1]
-      .replace(/<[^>]+>/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  return { name, description };
-}
 
 function buildGamesFromPages() {
   const pagesDir = path.join(process.cwd(), "app", "pages", "games");
