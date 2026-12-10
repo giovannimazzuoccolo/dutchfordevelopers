@@ -123,9 +123,11 @@ async function increaseWordIndexOrSuccess() {
     if (wordIndex.value + 1 === words.value.length) {
         if (isLogged()) {
             await getScoreByGameAndCurrentUser("games/bijvoemojilijk");
-            if (score) {
+            if (scores.value.length > 0) {
                 pastScore.value = Number(scores.value[0].score);
                 hasPastScore.value = true;
+            } else {
+                hasPastScore.value = false;
             }
         }
         endgame.value = true;

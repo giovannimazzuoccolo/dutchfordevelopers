@@ -28,9 +28,7 @@
 <script setup lang="ts">
 import { useUsers } from '~/store/users';
 import { useScores } from "~/store/scores";
-import { storeToRefs } from 'pinia';
 const uScores = useScores();
-const { scores } = storeToRefs(uScores);
 const { isLogged } = useUsers();
 
 // add ref saved and pastscore
@@ -67,8 +65,9 @@ const save = () => {
 }
 
 onMounted(async () => {
-    const score = await uScores.getScoreByGameAndCurrentUser(`games/${props.game}`);
-    pastScore.value = typeof score === 'number' ? score : 0;
+    const rows = await uScores.getScoreByGameAndCurrentUser(`games/${props.game}`);
+    const saved = Number(rows?.[0]?.score);
+    pastScore.value = Number.isFinite(saved) ? saved : 0;
 })
 
 const tryAgain = () => {
