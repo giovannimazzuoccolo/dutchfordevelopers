@@ -64,7 +64,7 @@ export const useScores = defineStore("scores", {
         if (!userId) {
           this.request = REQUEST_STATUS.ERROR;
           this.error = "Unauthorized";
-          return;
+          return [];
         }
         const res = await $fetch(
           `/api/scores?userId=${userId}&gameRoute=${encodeURIComponent(gameRoute)}`,
@@ -72,9 +72,11 @@ export const useScores = defineStore("scores", {
         // @ts-ignore
         this.scores = res.data || [];
         this.request = REQUEST_STATUS.SUCCESS;
+        return this.scores;
       } catch (error: any) {
         this.request = REQUEST_STATUS.ERROR;
         this.error = error.message || "";
+        return [];
       }
     },
     async saveScore(game: string, score: string | number, id?: string) {
