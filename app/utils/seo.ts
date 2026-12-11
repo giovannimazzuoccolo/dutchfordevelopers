@@ -13,7 +13,7 @@ export const seoDescriptions: Record<string, string> = {
     "Dutch verbs explained simply: present, past and future tenses, regular conjugation tables and examples — the functions of your Dutch sentences.",
   adverbs:
     "Dutch adverbs explained with examples: adverbs of time, place, manner and degree, where they sit in a sentence, and common word lists.",
-  preposition:
+  prepositions:
     "Dutch prepositions as links between words: op, aan and more, explained with everyday examples from supermarkets, signs and daily life in NL.",
   adjectives:
     "Dutch adjectives explained: position before the noun, attributive vs predicative forms, and -e endings by gender and number, with examples.",

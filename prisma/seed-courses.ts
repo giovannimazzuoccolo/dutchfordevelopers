@@ -34,7 +34,7 @@ const courseTopic = [
   },
   {
     title: "Prepositions",
-    slug: "preposition",
+    slug: "prepositions",
     description:
       "Prepositions are necessary for your sentences, discover how to use them!",
   },
@@ -84,7 +84,7 @@ async function main() {
     };
 
     // Match by canonical route or by title, so a legacy row with a
-    // non-canonical route (e.g. /learn/prepositions) is repaired in place
+    // non-canonical route (e.g. /learn/preposition) is repaired in place
     // instead of leaving a duplicate broken course behind.
     const existing = await prisma.course.findFirst({
       where: { OR: [{ route }, { title: t.title }] },

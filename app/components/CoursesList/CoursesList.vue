@@ -51,8 +51,8 @@ await useAsyncData(
 );
 
 // Level badges come from lesson frontmatter (content), not the DB
-// course rows. Map by slug; alias the seeded plural route for the
-// preposition lesson (content slug is singular, DB route is plural).
+// course rows. Map by slug; alias the legacy singular route for the
+// prepositions lesson (DBs not yet reseeded may still use it).
 const { data: lessonMeta } = await useAsyncData("courses-lesson-meta", () =>
   queryCollection("learn").select("slug", "level").all(),
 );
@@ -61,7 +61,7 @@ const metaBySlug = computed(() => {
   const map = new Map<string, { level: string }>();
   for (const item of lessonMeta.value ?? []) {
     map.set(item.slug, item);
-    if (item.slug === "preposition") map.set("prepositions", item);
+    if (item.slug === "prepositions") map.set("preposition", item);
   }
   return map;
 });

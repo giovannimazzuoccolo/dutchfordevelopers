@@ -1,11 +1,11 @@
 ---
-title: Preposition
-id: preposition
-slug: preposition
+title: Prepositions
+id: prepositions
+slug: prepositions
 level: A1
 ---
 
-## Preposition
+## Prepositions
 
 Think about prepositions as links between words, to establish relationship between them.
 
