@@ -1,6 +1,7 @@
 {
   "name": "dutch-for-developers",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
@@ -17,8 +18,9 @@
     "@iconify-json/fa6-brands": "^1.2.6",
     "@netlify/nuxt": "^0.2.33",
     "@nuxt/content": "^3.15.0",
-    "@nuxt/devtools": "^3.1.1",
-    "@nuxt/test-utils": "^3.23.0",
+    "@nuxt/devtools": "^4.3.0",
+    "@nuxt/test-utils": "^4.5.0",
+    "@nuxtjs/sitemap": "^9.4.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/lodash": "^4.17.14",
     "@types/node": "^26.1.1",
@@ -27,10 +29,11 @@
     "commander": "^13.1.0",
     "crossws": "^0.4.10",
     "happy-dom": "^20.10.6",
-    "nuxt": "^4.4.8",
+    "nuxt": "^4.7.1",
     "postcss": "^8.5.19",
     "prisma": "^7.8.0",
-    "ts-node": "^10.9.1"
+    "ts-node": "^10.9.1",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",
@@ -49,7 +52,6 @@
     "tailwindcss": "^4.3.3",
     "unstorage": "^1.17.4",
     "uuid": "^13.0.0",
-    "vitest": "^3.2.0",
     "vue": "^3.5.40"
   }
 }
