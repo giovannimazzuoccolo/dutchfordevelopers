@@ -2,7 +2,6 @@
   <NuxtLink :to="`../${props.route}`">
     <div
       class="group h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 transition-all duration-200 ease-out hover:shadow-lg hover:ring-main-orange/40 focus:outline-none cursor-pointer dark:bg-slate-800 dark:ring-slate-700"
-      role="link"
     >
       <div class="flex items-center gap-4 w-full">
         <div class="flex shrink-0 items-center justify-center rounded-xl bg-main-orange/10 p-3">
