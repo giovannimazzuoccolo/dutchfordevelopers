@@ -38,9 +38,29 @@ export default defineNuxtConfig({
     "/learn/preposition": { redirect: "/learn/prepositions" },
   },
 
+  site: {
+    url: "https://www.dutchfordevelopers.com",
+    name: "Dutch for Developers",
+  },
+
+  sitemap: {
+    sources: ["/api/__sitemap__/urls"],
+    exclude: [
+      "/dashboard",
+      "/dashboard/**",
+      "/login",
+      "/logout",
+      "/thank-you",
+      "/games/Status/**",
+      "/learn/preposition",
+    ],
+  },
+
   plugins: ["~/plugins/prisma.server.ts"],
   devtools: { enabled: true },
   modules: [
+    // Must be before @nuxt/content for the content integration (see docs)
+    "@nuxtjs/sitemap",
     "@nuxt/content",
     "@pinia/nuxt",
     "@sidebase/nuxt-auth",
@@ -54,5 +74,5 @@ export default defineNuxtConfig({
       include: [],
     },
   },
-  css: ["./app/assets/css/main.css"],
+  css: ["~/assets/css/main.css"],
 });

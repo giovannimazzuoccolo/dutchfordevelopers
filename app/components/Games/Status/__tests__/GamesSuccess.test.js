@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import GamesSuccess from "../GamesSuccess.vue";
 import { useUsers } from "~/store/users";
+import { useScores } from "~/store/scores";
 
 const stubs = {
   NuxtLink: { template: "<a><slot /></a>" },
@@ -17,17 +18,10 @@ async function mountSuccess({ loggedIn }) {
   const users = useUsers();
   users.userInfo = loggedIn ? { user: { id: "u1" } } : null;
 
-  vi.stubGlobal(
-    "$fetch",
-    vi.fn(async (url) => {
-      if (url === "/api/auth/session") {
-        return loggedIn ? { user: { id: "u1" } } : {};
-      }
-      if (String(url).startsWith("/api/scores?")) {
-        return { success: true, data: loggedIn ? [{ score: "7" }] : [] };
-      }
-      throw new Error(`unexpected $fetch: ${url}`);
-    })
+  // Stub the store action directly: Nuxt test-utils v4 owns the global
+  // $fetch during mountSuspended, so stubbing $fetch is unreliable here.
+  vi.spyOn(useScores(), "getScoreByGameAndCurrentUser").mockResolvedValue(
+    loggedIn ? [{ score: "7" }] : []
   );
 
   const wrapper = await mountSuspended(GamesSuccess, {
