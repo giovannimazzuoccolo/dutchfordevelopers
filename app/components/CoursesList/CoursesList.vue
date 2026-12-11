@@ -10,8 +10,8 @@
       <em>Jammer,</em> we are sorry, we are not able to retrieve the lessons
     </div>
     <div v-else>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-2">
-        <span v-for="course in courses">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-2">
+        <span v-for="course in courses" class="h-full">
           <CoursesListCard
               :title="course.title"
               :description="course.description"

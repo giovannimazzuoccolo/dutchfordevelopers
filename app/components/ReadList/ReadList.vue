@@ -24,7 +24,7 @@
         or use the
         <NuxtLink to="/contacts">contact page</NuxtLink>
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <template v-for="article in articles">
           <ArticleCard
               :description="article.description"
