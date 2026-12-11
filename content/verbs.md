@@ -2,6 +2,7 @@
 title: Verbs
 id: verbs
 slug: verbs
+level: A2
 ---
 
 ## Verbs

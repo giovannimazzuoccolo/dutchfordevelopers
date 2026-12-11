@@ -13,6 +13,7 @@ export default defineContentConfig({
         title: z.string(),
         id: z.string(),
         slug: z.string(),
+        level: z.enum(["A1", "A2"]),
       }),
     }),
   },

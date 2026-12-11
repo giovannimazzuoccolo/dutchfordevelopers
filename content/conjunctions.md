@@ -2,6 +2,7 @@
 title: Conjunctions
 id: conjunctions
 slug: conjunctions
+level: A2
 ---
 
 ## Conjunctions

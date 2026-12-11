@@ -33,6 +33,11 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    // Legacy singular lesson slug renamed to plural (see content/prepositions.md)
+    "/learn/preposition": { redirect: "/learn/prepositions" },
+  },
+
   plugins: ["~/plugins/prisma.server.ts"],
   devtools: { enabled: true },
   modules: [

@@ -11,7 +11,8 @@
     <div v-else>
       <p class="text-left md:text-center dark:text-white m-4">
         A list of news articles in Dutch, which can be translated with just one click.
-        The soruces are nu.nl and nrc.nl. <br/>
+        The sources are nu.nl and nrc.nl. The level badge estimates the article difficulty
+        (A2–B2) from sentence length and long words. <br/>
         If you know of any other RSS resources that you would like me to consider, please
         let me know by.
         <UILink
@@ -23,12 +24,14 @@
         or use the
         <NuxtLink to="/contacts">contact page</NuxtLink>
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <template v-for="article in articles">
           <ArticleCard
               :description="article.description"
               :link="article.link"
               :title="article.title"
+              :source="article.source"
+              :level="estimateReadingLevel(article.description)"
           />
         </template>
       </div>
@@ -39,6 +42,7 @@
 import {REQUEST_STATUS} from "~/enums/serverRequests";
 import {useArticlesStore} from "~/store/articles";
 import ArticleCard from "~/components/ReadList/ArticleCard.vue";
+import {estimateReadingLevel} from "~/utils/readingLevel";
 import {storeToRefs} from 'pinia'
 
 const articlesStore = useArticlesStore()

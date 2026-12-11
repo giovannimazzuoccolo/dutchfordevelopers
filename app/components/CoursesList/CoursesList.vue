@@ -10,13 +10,14 @@
       <em>Jammer,</em> we are sorry, we are not able to retrieve the lessons
     </div>
     <div v-else>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-2">
-        <span v-for="course in courses">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-2">
+        <span v-for="course in courses" class="h-full">
           <CoursesListCard
               :title="course.title"
               :description="course.description"
               :route="course.route"
               :isRead="course.isRead"
+              :level="metaForCourse(course.route)?.level"
           />
         </span>
       </div>
@@ -48,4 +49,25 @@ await useAsyncData(
   () => `courses-list-${userId.value ?? "anon"}`,
   () => useCourses.getCoursesJoined(requestFetch),
 );
+
+// Level badges come from lesson frontmatter (content), not the DB
+// course rows. Map by slug; alias the legacy singular route for the
+// prepositions lesson (DBs not yet reseeded may still use it).
+const { data: lessonMeta } = await useAsyncData("courses-lesson-meta", () =>
+  queryCollection("learn").select("slug", "level").all(),
+);
+
+const metaBySlug = computed(() => {
+  const map = new Map<string, { level: string }>();
+  for (const item of lessonMeta.value ?? []) {
+    map.set(item.slug, item);
+    if (item.slug === "prepositions") map.set("preposition", item);
+  }
+  return map;
+});
+
+function metaForCourse(route: string) {
+  const slug = route.split("/").filter(Boolean).pop();
+  return slug ? metaBySlug.value.get(slug) : undefined;
+}
 </script>

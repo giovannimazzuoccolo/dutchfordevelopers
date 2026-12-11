@@ -2,6 +2,7 @@
 title: Pronouns
 id: pronouns
 slug: pronouns
+level: A2
 ---
 
 ## Pronouns

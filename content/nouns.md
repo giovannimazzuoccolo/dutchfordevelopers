@@ -2,6 +2,7 @@
 title: Nouns
 id: nouns
 slug: nouns
+level: A1
 ---
 
 ## Nouns

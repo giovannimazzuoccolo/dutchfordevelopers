@@ -13,8 +13,14 @@
           Dutch for developers is my first project that follows the philosophy
           of "<UILink href="https://www.swyx.io/learn-in-public/" target="_new"
             >Learning in public</UILink
-          >". I wrote down all my notes from my dutch courses, reorganized them,
-          had them reviewed by Dutch native speakers and published them here.<br />
+          >". I wrote down all my notes from my Dutch courses, reorganized them,
+          and published them here. They have not been reviewed by a native
+          speaker yet. If you are a Dutch native speaker and spot mistakes or
+          unnatural sentences, please
+          <UILink href="https://github.com/giovannimazzuoccolo/dutchfordevelopers/issues" target="_new"
+            >open an issue on GitHub</UILink
+          >
+          or use the contact page.<br />
           Aside from the notes, I created some small games that help to memorise
           Dutch words and grammar rules in a fun way. I followed the same
           approach as the

@@ -24,7 +24,7 @@ function buildGamesFromPages() {
     .filter((f) => f.endsWith(".vue") && !f.startsWith("._"));
 
   const iconDefaults: Record<string, string> = {
-    memory: "fa6-solid:redo",
+    memory: "fa6-solid:rotate-right",
     detective: "user-secret",
     bijvoemojilijk: "reply",
     deofhet: "coins",

@@ -2,6 +2,7 @@
 title: Numbers
 id: numbers
 slug: numbers
+level: A1
 ---
 
 ## Numbers

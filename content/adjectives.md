@@ -2,6 +2,7 @@
 title: Adjectives
 id: adjectives
 slug: adjectives
+level: A2
 ---
 
 ## Adjectives
