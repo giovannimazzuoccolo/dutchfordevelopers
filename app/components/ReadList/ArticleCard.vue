@@ -1,6 +1,6 @@
 <template>
   <div
-      class="group h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg hover:ring-main-orange/40 focus:outline-none cursor-pointer dark:bg-slate-800 dark:ring-slate-700 flex flex-col"
+      class="group h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 transition-all duration-200 ease-out hover:shadow-lg hover:ring-main-orange/40 focus:outline-none cursor-pointer dark:bg-slate-800 dark:ring-slate-700 flex flex-col"
       role="link"
   >
     <h3 class="text-lg font-semibold leading-snug tracking-tight text-gray-900 transition-colors group-hover:text-main-orange dark:text-white dark:group-hover:text-main-orange-light mb-2" @click="navigate">
