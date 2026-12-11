@@ -81,6 +81,9 @@ const isSaved = ref<boolean>(false);
 import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import { storeToRefs } from "pinia";
+import { seoFor } from "~/utils/seo";
+
+useSeoMeta(seoFor("deofhet", "De or (B)het"));
 
 const uScores = useScores();
 const { scores } = storeToRefs(uScores);

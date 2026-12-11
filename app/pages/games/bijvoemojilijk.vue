@@ -72,6 +72,10 @@ import shuffle from "lodash/shuffle";
 import { useScores } from "~/store/scores";
 import { storeToRefs } from "pinia";
 import { useUsers } from "~/store/users";
+import { seoFor } from "~/utils/seo";
+
+useSeoMeta(seoFor("bijvoemojilijk", "Bijvoemojilijk"));
+
 const uScores = useScores();
 
 const { getScoreByGameAndCurrentUser } = uScores;

@@ -61,6 +61,9 @@ import { evenOrOdd } from "~/utils/math";
 import { useUsers } from "~/store/users";
 import { useScores } from "~/store/scores";
 import { storeToRefs } from "pinia";
+import { seoFor } from "~/utils/seo";
+
+useSeoMeta(seoFor("memory", "Memory"));
 
 const uScores = useScores();
 

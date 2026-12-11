@@ -75,6 +75,7 @@ import QuestionBlock from "~/components/Games/Detective/QuestionBlock.vue";
 import { type Phrases, route1 } from "~/data/detective";
 import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
+import { seoFor } from "~/utils/seo";
 
 const uScores = useScores();
 const { scores } = storeToRefs(uScores);
@@ -82,9 +83,7 @@ const { scores } = storeToRefs(uScores);
 const { getScoreByGameAndCurrentUser } = uScores;
 const { isLogged } = useUsers();
 
-useHead({
-    title: "Play the detective game, learn Dutch while solving cases!",
-});
+useSeoMeta(seoFor("detective", "De Detective"));
 
 const text = ref<Phrases>(route1);
 const correctSentences = ref<number>(0);

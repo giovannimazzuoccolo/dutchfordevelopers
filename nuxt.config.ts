@@ -10,6 +10,22 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: "Dutch for Developers",
+      meta: [
+        {
+          name: "description",
+          content:
+            "Learn Dutch like a programming language: grammar explained for developers, games to practise de/het, verbs and pronouns, and real Dutch news to read.",
+        },
+        {
+          property: "og:description",
+          content:
+            "Learn Dutch like a programming language: grammar explained for developers, games to practise de/het, verbs and pronouns, and real Dutch news to read.",
+        },
+        {
+          property: "og:image",
+          content: "https://www.dutchfordevelopers.com/og-cover.jpg",
+        },
+      ],
     },
   },
 
