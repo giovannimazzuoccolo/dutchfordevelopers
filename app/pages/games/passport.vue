@@ -140,6 +140,9 @@ import PassportCover from "~/components/Games/Passport/PassportCover.vue";
 import { useScores } from "~/store/scores";
 import { storeToRefs } from "pinia";
 import { useUsers } from "~/store/users";
+import { seoFor } from "~/utils/seo";
+
+useSeoMeta(seoFor("passport", "Passport Control"));
 
 const uScores = useScores();
 const { scores } = storeToRefs(uScores);

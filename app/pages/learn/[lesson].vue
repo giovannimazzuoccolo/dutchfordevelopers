@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { useCoursesStore } from "~/store/courses";
 import { useUsers } from "~/store/users";
+import { seoFor } from "~/utils/seo";
 import { storeToRefs } from "pinia";
 
 const route = useRoute();
@@ -68,6 +69,8 @@ const lessonPath = route.path;
 const { data, pending } = await useAsyncData(route.path, () =>
     queryCollection('learn').where('slug', '=', lesson).first()
 );
+
+useSeoMeta(seoFor(lesson, data.value?.title ?? lesson, "article"));
 
 const isLogged = computed(() => !!userInfo.value);
 const userId = computed(() => userInfo.value?.user?.id as string | undefined);
