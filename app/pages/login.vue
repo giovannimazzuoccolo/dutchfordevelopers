@@ -2,7 +2,7 @@
   <SharedContainer>
     <UIBlogWrapper>
       <AuthErrorBanner />
-      <UITitle orange="Enter in" blue="Dutch for Developers" center />
+      <UITitle as="h1" orange="Enter in" blue="Dutch for Developers" center />
 
       <section
         class="flex flex-col gap-3 my-12 justify-center max-w-md mx-auto"

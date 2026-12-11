@@ -1,5 +1,6 @@
 <template>
   <DashboardContainer basePath="/dashboard">
+    <h1 class="sr-only">Courses</h1>
     <CoursesList />
   </DashboardContainer>
 </template>

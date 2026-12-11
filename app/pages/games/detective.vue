@@ -1,6 +1,6 @@
 <template>
     <SharedContainer>
-        <UITitle orange="De" blue="Detective" />
+        <UITitle as="h1" orange="De" blue="Detective" />
         <div class="relative">
             <div
                 v-if="success"

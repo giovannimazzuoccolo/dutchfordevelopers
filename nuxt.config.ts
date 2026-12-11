@@ -9,6 +9,9 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      htmlAttrs: {
+        lang: "en",
+      },
       title: "Dutch for Developers",
       meta: [
         {
@@ -36,6 +39,12 @@ export default defineNuxtConfig({
   routeRules: {
     // Legacy singular lesson slug renamed to plural (see content/prepositions.md)
     "/learn/preposition": { redirect: "/learn/prepositions" },
+    // Utility/auth routes stay out of search indexes (public content routes
+    // under /dashboard/courses|games|read remain indexable)
+    "/dashboard": { headers: { "X-Robots-Tag": "noindex" } },
+    "/login": { headers: { "X-Robots-Tag": "noindex" } },
+    "/logout": { headers: { "X-Robots-Tag": "noindex" } },
+    "/thank-you": { headers: { "X-Robots-Tag": "noindex" } },
   },
 
   plugins: ["~/plugins/prisma.server.ts"],

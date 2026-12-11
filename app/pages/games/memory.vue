@@ -1,6 +1,6 @@
 <template>
     <SharedContainer>
-        <UITitle orange="Memory" />
+        <UITitle as="h1" orange="Memory" />
         <div class="relative">
             <div
                 v-if="success"

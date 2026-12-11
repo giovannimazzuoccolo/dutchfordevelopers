@@ -1,7 +1,7 @@
 <template>
   <SharedContainer>
     <UIBlogWrapper>
-      <UITitle blue="this project" orange="About" />
+      <UITitle as="h1" blue="this project" orange="About" />
       <UIImage
         src="about-us/cafe-in-the-netherlands.webp"
         alt="A cafe in The Netherlands"

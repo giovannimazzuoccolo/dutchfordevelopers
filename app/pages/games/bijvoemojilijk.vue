@@ -1,6 +1,6 @@
 <template>
     <SharedContainer>
-        <UITitle orange="Bijvoemojilijk" />
+        <UITitle as="h1" orange="Bijvoemojilijk" />
         <div class="relative">
             <GamesStatusGamesSuccess v-if="endgame" score-type="emojis" :old-score="score" :new-score="score" game="bijvoemojilijk" description="Play bijvoemojilijk, how many emojis can you guess?">
                 <p class="text-white">

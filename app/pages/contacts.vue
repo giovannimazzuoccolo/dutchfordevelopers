@@ -1,7 +1,7 @@
 <template>
   <SharedContainer>
     <UIBlogWrapper>
-      <UITitle blue="form" orange="Contact" />
+      <UITitle as="h1" blue="form" orange="Contact" />
       <UIImage
         src="contact-us/two-guys-talking.webp"
         alt="Two guys talking"

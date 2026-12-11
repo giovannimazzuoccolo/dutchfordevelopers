@@ -1,7 +1,7 @@
 <template>
-    <Container>
+    <SharedContainer>
         <UIBlogWrapper>
-            <UITitle orange="Doei" blue="Doei" center />
+            <UITitle as="h1" orange="Doei" blue="Doei" center />
             <section class="flex flex-col gap-3 my-12 justify-center max-w-md mx-auto dark:text-white">
                 <p class="text-center">You logged out successfully from Dutch for Developers 👋</p>
                 <p class="text-center">
@@ -9,7 +9,7 @@
                 </p>
             </section>
         </UIBlogWrapper>
-    </Container>
+    </SharedContainer>
 </template>
 
 <script setup lang="ts">
