@@ -23,6 +23,14 @@
                     protocols. If you have any concerns or questions about the use of your personal
                     information, please do not hesitate to contact me.
                 </UIArticleBlock>
+                <UIArticleBlock>
+                    <strong>Website analytics.</strong> This website uses Umami Analytics
+                    (cloud.umami.is) to collect aggregate, anonymous pageview statistics, such as
+                    which lessons and games are visited. Umami does not set cookies, does not use
+                    persistent identifiers or fingerprinting, and does not store visitor IP
+                    addresses in its analytics records, so no consent banner is used for it. No
+                    analytics data is sold or shared for marketing.
+                </UIArticleBlock>
             </div>
         </UIBlogWrapper>
     </Container>
