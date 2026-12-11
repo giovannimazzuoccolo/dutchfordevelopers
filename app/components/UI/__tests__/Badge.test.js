@@ -18,7 +18,7 @@ describe("UI Badge", () => {
   });
 
   test("defaults to the neutral subtle style", () => {
-    const wrapper = shallowMount(Badge, { props: { text: "Native reviewed" } });
+    const wrapper = shallowMount(Badge, { props: { text: "Custom label" } });
     expect(wrapper.classes()).toContain("bg-neutral-100");
     expect(wrapper.classes()).toContain("ring-neutral-500/20");
     expect(wrapper.classes()).toContain("rounded-md");
@@ -27,9 +27,9 @@ describe("UI Badge", () => {
 
   test("renders custom text with an explicit variant", () => {
     const wrapper = shallowMount(Badge, {
-      props: { text: "Native reviewed", variant: "neutral" },
+      props: { text: "Custom label", variant: "neutral" },
     });
-    expect(wrapper.text()).toBe("Native reviewed");
+    expect(wrapper.text()).toBe("Custom label");
     expect(wrapper.classes()).toContain("bg-neutral-100");
   });
 

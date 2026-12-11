@@ -15,12 +15,8 @@
             />
         </div>
         <p class="dark:text-white">{{ description }}</p>
-        <div v-if="level || nativeReviewed !== undefined" class="flex flex-wrap gap-2 mt-3">
-            <UIBadge v-if="level" :level="level" />
-            <UIBadge
-                :text="nativeReviewed ? 'Native reviewed' : 'Review pending'"
-                :variant="nativeReviewed ? 'green' : 'neutral'"
-            />
+        <div v-if="level" class="flex flex-wrap gap-2 mt-3">
+            <UIBadge :level="level" />
         </div>
     </div>
 </template>
@@ -34,7 +30,6 @@ const props = defineProps<{
     route: string;
     isRead?: boolean;
     level?: string;
-    nativeReviewed?: boolean;
 }>();
 
 function navigate() {

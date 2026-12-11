@@ -18,7 +18,6 @@
               :route="course.route"
               :isRead="course.isRead"
               :level="metaForCourse(course.route)?.level"
-              :native-reviewed="metaForCourse(course.route)?.native_reviewed"
           />
         </span>
       </div>
@@ -51,15 +50,15 @@ await useAsyncData(
   () => useCourses.getCoursesJoined(requestFetch),
 );
 
-// Level/review badges come from lesson frontmatter (content), not the DB
+// Level badges come from lesson frontmatter (content), not the DB
 // course rows. Map by slug; alias the seeded plural route for the
 // preposition lesson (content slug is singular, DB route is plural).
 const { data: lessonMeta } = await useAsyncData("courses-lesson-meta", () =>
-  queryCollection("learn").select("slug", "level", "native_reviewed").all(),
+  queryCollection("learn").select("slug", "level").all(),
 );
 
 const metaBySlug = computed(() => {
-  const map = new Map<string, { level: string; native_reviewed: boolean }>();
+  const map = new Map<string, { level: string }>();
   for (const item of lessonMeta.value ?? []) {
     map.set(item.slug, item);
     if (item.slug === "preposition") map.set("prepositions", item);

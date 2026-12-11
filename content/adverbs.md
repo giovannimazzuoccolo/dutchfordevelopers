@@ -3,7 +3,6 @@ title: Adverbs
 id: adverbs
 slug: adverbs
 level: A2
-native_reviewed: true
 ---
 
 ## Adverbs

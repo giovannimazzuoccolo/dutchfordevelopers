@@ -7,10 +7,6 @@
                 <div class="prose dark:prose-invert prose-sm lg:prose-base xl:prose-xl max-w-none">
                     <div v-if="data.level" class="flex flex-wrap gap-2 not-prose mb-4">
                         <UIBadge :level="data.level" />
-                        <UIBadge
-                            :text="data.native_reviewed ? 'Native reviewed' : 'Review pending'"
-                            :variant="data.native_reviewed ? 'green' : 'neutral'"
-                        />
                     </div>
                     <ContentRenderer :value="data" />
                 </div>
