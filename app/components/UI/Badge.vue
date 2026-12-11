@@ -1,6 +1,6 @@
 <template>
   <span
-    class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide"
+    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium"
     :class="variantClasses"
   >
     <slot>{{ displayText }}</slot>
@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-type BadgeVariant = "orange" | "blue" | "green" | "gray";
+type BadgeVariant = "neutral" | "orange" | "blue" | "green" | "gray";
 
 const props = withDefaults(
   defineProps<{
@@ -21,7 +21,7 @@ const props = withDefaults(
   {
     text: undefined,
     level: undefined,
-    variant: "orange",
+    variant: "neutral",
   }
 );
 
@@ -37,13 +37,14 @@ const variantClasses = computed(() => {
 
   switch (effective) {
     case "green":
-      return "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900 dark:text-emerald-200";
+      return "bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-400";
     case "blue":
-      return "border-main-blue/30 bg-main-blue/10 text-main-blue dark:border-main-blue-light/40 dark:bg-main-blue-light/10 dark:text-main-blue-light";
-    case "gray":
-      return "border-gray-300 bg-gray-100 text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300";
+      return "bg-sky-500/10 text-sky-700 ring-1 ring-inset ring-sky-500/25 dark:text-sky-400";
+    case "orange":
+      return "bg-main-orange/10 text-orange-700 ring-1 ring-inset ring-main-orange/25 dark:text-orange-400";
     default:
-      return "border-main-orange/40 bg-main-orange/10 text-main-orange dark:border-main-orange/50 dark:bg-main-orange/20";
+      // neutral (and gray alias): Nuxt UI neutral/subtle equivalent
+      return "bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-500/20 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-400/20";
   }
 });
 </script>
