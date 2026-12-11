@@ -2,6 +2,8 @@
 title: Adjectives
 id: adjectives
 slug: adjectives
+level: A2
+native_reviewed: true
 ---
 
 ## Adjectives

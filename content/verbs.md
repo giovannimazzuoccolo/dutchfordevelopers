@@ -2,6 +2,8 @@
 title: Verbs
 id: verbs
 slug: verbs
+level: A2
+native_reviewed: true
 ---
 
 ## Verbs

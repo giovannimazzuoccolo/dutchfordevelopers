@@ -2,6 +2,8 @@
 title: Conjunctions
 id: conjunctions
 slug: conjunctions
+level: A2
+native_reviewed: true
 ---
 
 ## Conjunctions

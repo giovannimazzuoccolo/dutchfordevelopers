@@ -2,6 +2,8 @@
 title: Pronouns
 id: pronouns
 slug: pronouns
+level: A2
+native_reviewed: true
 ---
 
 ## Pronouns

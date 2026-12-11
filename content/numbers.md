@@ -2,6 +2,8 @@
 title: Numbers
 id: numbers
 slug: numbers
+level: A1
+native_reviewed: true
 ---
 
 ## Numbers

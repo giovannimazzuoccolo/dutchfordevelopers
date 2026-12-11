@@ -2,6 +2,8 @@
 title: Nouns
 id: nouns
 slug: nouns
+level: A1
+native_reviewed: true
 ---
 
 ## Nouns

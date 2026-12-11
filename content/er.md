@@ -2,6 +2,8 @@
 title: Er
 id: er
 slug: er
+level: A2
+native_reviewed: true
 ---
 
 ## Er
