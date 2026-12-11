@@ -6,6 +6,10 @@
     <h3 class="text-xl text-main-orange my-2" @click="navigate">
       {{ title }}
     </h3>
+    <div v-if="source || level" class="flex flex-wrap gap-2 mb-2">
+      <UIBadge v-if="source" :text="source" variant="neutral" />
+      <UIBadge v-if="level" :level="level" />
+    </div>
     <div class="gap-2 w-full break-words">
       <template v-for="word in getWords()">
         <Translatable :word="word"/>
@@ -21,6 +25,8 @@ const props = defineProps<{
   title: string
   link: string
   description: string
+  source?: string
+  level?: string
 }>()
 
 const getWords = () => {

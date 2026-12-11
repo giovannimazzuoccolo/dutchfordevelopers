@@ -29,12 +29,23 @@ export default defineEventHandler(async () => {
 
   // Map feed items to the Article shape expected by the frontend.
   // contentSnippet is plain text (HTML stripped), used for both description and contentSnippet.
-  const items = (feed.items || []).map((item) => ({
-    title: item.title ?? "",
-    description: item.contentSnippet ?? "",
-    link: item.link ?? "",
-    contentSnippet: item.contentSnippet ?? "",
-  }));
+  // Source is derived from the article link hostname (falling back to the
+  // feed title), so each card can label where the item actually came from.
+  const items = (feed.items || []).map((item) => {
+    let source = feed.title ?? "";
+    try {
+      source = new URL(item.link).hostname.replace(/^www\./, "");
+    } catch {
+      // keep feed title fallback
+    }
+    return {
+      title: item.title ?? "",
+      description: item.contentSnippet ?? "",
+      link: item.link ?? "",
+      contentSnippet: item.contentSnippet ?? "",
+      source,
+    };
+  });
 
   return { items };
 });

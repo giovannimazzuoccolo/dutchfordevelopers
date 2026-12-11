@@ -6,6 +6,7 @@ export type Article = {
   description: string;
   link: string;
   contentSnippet: string;
+  source: string;
 };
 
 export type Articles = Article[];
