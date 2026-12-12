@@ -11,15 +11,13 @@
     <div v-else>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <template v-for="game in games">
-          <NuxtLink to="game.route">
-            <GamesListGameCard
-                :name="game.name"
-                :description="game.description"
-                :route="game.route"
-                :score="game.score"
-                :icon="game.fa_icon"
-            />
-          </NuxtLink>
+          <GamesListGameCard
+              :name="game.name"
+              :description="game.description"
+              :route="game.route"
+              :score="game.score"
+              :icon="game.fa_icon"
+          />
         </template>
       </div>
     </div>

@@ -1,6 +1,7 @@
 <template>
    
         <div v-if="data">
+            <h1 class="sr-only">{{ data.title }}</h1>
             <article
                 class="container mx-auto px-3 py-2 md:px-2 md:py-2 flex justify-between w-full"
             >

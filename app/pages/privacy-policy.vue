@@ -1,7 +1,7 @@
 <template>
-    <Container>
+    <SharedContainer>
         <UIBlogWrapper>
-            <UITitle blue="policy" orange="Privacy" />
+            <UITitle as="h1" blue="policy" orange="Privacy" />
 
             <div class="flex items-center flex-col">
                 <UIArticleBlock>
@@ -33,6 +33,6 @@
                 </UIArticleBlock>
             </div>
         </UIBlogWrapper>
-    </Container>
+    </SharedContainer>
 </template>
 <script setup lang="ts"></script>

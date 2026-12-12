@@ -1,8 +1,7 @@
 <template>
-    <div
-        class="group h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 transition-all duration-200 ease-out hover:shadow-lg hover:ring-main-orange/40 focus:outline-none cursor-pointer dark:bg-slate-800 dark:ring-slate-700"
-        role="link"
-        @click="navigate"
+    <NuxtLink
+        :to="route"
+        class="group block h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 transition-all duration-200 ease-out hover:shadow-lg hover:ring-main-orange/40 focus:outline-none cursor-pointer dark:bg-slate-800 dark:ring-slate-700"
     >
         <div class="flex justify-between items-start gap-3 w-full">
             <h3 class="uppercase text-lg font-bold tracking-wide text-main-blue transition-colors group-hover:text-main-orange dark:text-white dark:group-hover:text-main-orange-light">
@@ -19,22 +18,14 @@
         <div v-if="level" class="flex flex-wrap gap-2 mt-4">
             <UIBadge :level="level" />
         </div>
-    </div>
+    </NuxtLink>
 </template>
 <script setup lang="ts">
-
-const router = useRouter();
-
-const props = defineProps<{
+defineProps<{
     title: string;
     description?: string;
     route: string;
     isRead?: boolean;
     level?: string;
 }>();
-
-function navigate() {
-    //this can be also wrapped into a <NuxtLink>
-    router.push(props.route);
-}
 </script>

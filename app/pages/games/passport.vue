@@ -1,6 +1,6 @@
 <template>
   <SharedContainer>
-    <UITitle orange="Passport" blue="Control" />
+    <UITitle as="h1" orange="Passport" blue="Control" />
     <div class="relative">
       <GamesSuccess v-if="success" :new-score="score" score-type="verbs" game="passport" description="Play passport control, put the verbs in the right queue!">
         <p class="text-white">

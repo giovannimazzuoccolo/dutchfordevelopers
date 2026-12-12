@@ -29,10 +29,10 @@
                 </clipPath>
             </defs>
         </svg>
-        <h1
+        <span
             class="uppercase font-bold text-sm w-32 text-main-blue dark:text-main-blue-light md:text-xl md:w-48 md:mt-2 md:tracking-tight"
         >
             Dutch for developers
-        </h1>
+        </span>
     </NuxtLink>
 </template>
