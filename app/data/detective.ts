@@ -24,53 +24,14 @@ export type Phrases = Phrase[]
 export interface DetectiveAct {
     number: number
     title: string
-    objective: {
-        nl: string
-        en: string
-    }
 }
 
 export const detectiveActs: DetectiveAct[] = [
-    {
-        number: 1,
-        title: "At Court",
-        objective: {
-            nl: "Wees beleefd tegen de koningin: gebruik U.",
-            en: "Be formal with the Queen: use U.",
-        },
-    },
-    {
-        number: 2,
-        title: "At the Library",
-        objective: {
-            nl: "Gebruik benadrukt jij als je iemand beschuldigt.",
-            en: "Use stressed jij when you accuse someone.",
-        },
-    },
-    {
-        number: 3,
-        title: "Back at Court",
-        objective: {
-            nl: "Wissel van register: U tegen de koningin, je tegen de tuinman.",
-            en: "Switch register: U to the Queen, je to the gardener.",
-        },
-    },
-    {
-        number: 4,
-        title: "The Dinner Is Late",
-        objective: {
-            nl: "Rapporteer beleefd aan de koningin over de kok.",
-            en: "Report back formally to the Queen about the cook.",
-        },
-    },
-    {
-        number: 5,
-        title: "The Butler Forgot",
-        objective: {
-            nl: "Spreek de butler informeel aan: hij is een collega.",
-            en: "Address the butler informally: he is a colleague.",
-        },
-    },
+    { number: 1, title: "Aan het hof" },
+    { number: 2, title: "In de bibliotheek" },
+    { number: 3, title: "Terug aan het hof" },
+    { number: 4, title: "Het diner is laat" },
+    { number: 5, title: "De butler is het vergeten" },
 ]
 
 export const route1: Phrases = [
