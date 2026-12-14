@@ -1,5 +1,10 @@
 import Parser from "rss-parser";
-import { isReadableArticle } from "../../utils/readableArticle";
+
+function isReadableArticle(item: { description?: string | null }): boolean {
+  return (
+    typeof item.description === "string" && item.description.trim().length > 0
+  );
+}
 
 // RSS feeds that work reliably from a server-side environment
 const RSS_FEEDS = ["https://www.nu.nl/rss/Algemeen", "https://www.nrc.nl/rss/"];
