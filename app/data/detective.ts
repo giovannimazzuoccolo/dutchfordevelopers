@@ -78,14 +78,14 @@ export const route1: Phrases = [
         act: 1,
         intro: {
             nl: '🕵️ Je vraagt de koningin of ze iets gezien heeft',
-            en: '🕵️ You are asking the queen if she saw something',
+            en: 'You are asking the queen if she saw something',
         },
         questions: [
             {
                 nl: '🕵️ Heb je iets gezien?',
-                en: '🕵️ Have you seen something?',
+                en: 'Have you seen something?',
             },
-            {nl: '🕵️ Heb U iets gezien?', en: '🕵️ Have you seen something?'},
+            {nl: '🕵️ Heb U iets gezien?', en: 'Have you seen something?'},
         ],
         solution: '🕵️ Heb U iets gezien?',
         explanation: {
@@ -94,21 +94,21 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '👸 Ik zag iemand naar de bibliotheek rennen.',
-            en: '👸 I saw someone running to the library',
+            en: 'I saw someone running to the library',
         },
     },
     {
         act: 2,
         intro: {
             nl: '🕵️ Je gaat naar de bibliotheek en je vindt een oorbel die lijkt op die van de prinses. Je kent haar goed en je praat met haar',
-            en: "🕵️ You go to the library and find an earring that looks like the princess's. You know her well and you talk to her",
+            en: "You go to the library and find an earring that looks like the princess's. You know her well and you talk to her",
         },
         questions: [
             {
                 nl: '🕵️ Je hebt de kroon gestolen!',
-                en: '🕵️ You stole the crown!',
+                en: 'You stole the crown!',
             },
-            {nl: '🕵️ Jij hebt de kroon gestolen!', en: '🕵️ You stole the crown!'},
+            {nl: '🕵️ Jij hebt de kroon gestolen!', en: 'You stole the crown!'},
         ],
         solution: '🕵️ Jij hebt de kroon gestolen!',
         explanation: {
@@ -117,21 +117,21 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '👧 Het spijt me, het is zo glanzend!',
-            en: '👧 I am sorry, it is so shiny!',
+            en: 'I am sorry, it is so shiny!',
         },
     },
     {
         act: 3,
         intro: {
             nl: '🕵️ Terug bij de koningin vraag je haar opnieuw of ze iets gezien heeft',
-            en: '🕵️ Back with the queen, you ask her again if she saw something',
+            en: 'Back with the queen, you ask her again if she saw something',
         },
         questions: [
             {
                 nl: '🕵️ Heb je iets gezien?',
-                en: '🕵️ Have you seen something?',
+                en: 'Have you seen something?',
             },
-            {nl: '🕵️ Heb U iets gezien?', en: '🕵️ Have you seen something?'},
+            {nl: '🕵️ Heb U iets gezien?', en: 'Have you seen something?'},
         ],
         solution: '🕵️ Heb U iets gezien?',
         explanation: {
@@ -140,21 +140,21 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '👸 Ik zie iemand uit het raam springen.',
-            en: '👸 I see someone jumping out from the window',
+            en: 'I see someone jumping out from the window',
         },
     },
     {
         act: 3,
         intro: {
             nl: '🕵️ Je gaat het raam inspecteren, en je ziet een grote voetstap met wat vuil eraan.',
-            en: '🕵️ You go to inspect the window, and you see a big footstep with some dirt attached to it.',
+            en: 'You go to inspect the window, and you see a big footstep with some dirt attached to it.',
         },
         questions: [
             {
                 nl: '🕵️ Uw tuinman is de dief!',
-                en: '🕵️ Your gardener is the thief!',
+                en: 'Your gardener is the thief!',
             },
-            {nl: '🕵️ Jouw tuinman is de dief!', en: '🕵️ Your gardener is the thief!'},
+            {nl: '🕵️ Jouw tuinman is de dief!', en: 'Your gardener is the thief!'},
         ],
         solution: '🕵️ Uw tuinman is de dief!',
         explanation: {
@@ -163,21 +163,21 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '👸 Het lijkt erop dat ik een nieuwe tuinman nodig heb...',
-            en: '👸 It seems that I need a new gardener...',
+            en: 'It seems that I need a new gardener...',
         },
     },
     {
         act: 4,
         intro: {
             nl: "👸 De koningin zegt: 'Waarom is het eten nog niet klaar? Kijk even in de keuken.' Je kijkt, en je komt terug naar haar",
-            en: "👸 The queen says: 'Why isn't the food ready yet? Go and check the kitchen.' You look, and you come back to her",
+            en: "The queen says: 'Why isn't the food ready yet? Go and check the kitchen.' You look, and you come back to her",
         },
         questions: [
             {
                 nl: '🕵️ Jouw kok is nog bezig, majesteit.',
-                en: '🕵️ Your cook is still busy, majesty.',
+                en: 'Your cook is still busy, majesty.',
             },
-            {nl: '🕵️ Uw kok is nog bezig, majesteit.', en: '🕵️ Your cook is still busy, majesty.'},
+            {nl: '🕵️ Uw kok is nog bezig, majesteit.', en: 'Your cook is still busy, majesty.'},
         ],
         solution: '🕵️ Uw kok is nog bezig, majesteit.',
         explanation: {
@@ -186,21 +186,21 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '👸 Goed, dan wacht ik nog even in de eetkamer.',
-            en: '👸 Good, then I will wait a little longer in the dining room.',
+            en: 'Good, then I will wait a little longer in the dining room.',
         },
     },
     {
         act: 5,
         intro: {
             nl: '🕵️ De butler kijkt schuldig. Hij is vergeten het eten te bestellen, en iedereen heeft honger. Je kent hem goed van vandaag en je praat met hem',
-            en: '🕵️ The butler looks guilty. He forgot to order the food, and everyone is hungry. You know him well from today and you talk to him',
+            en: 'The butler looks guilty. He forgot to order the food, and everyone is hungry. You know him well from today and you talk to him',
         },
         questions: [
             {
                 nl: '🕵️ Je hebt het eten vergeten!',
-                en: '🕵️ You forgot the food!',
+                en: 'You forgot the food!',
             },
-            {nl: '🕵️ Jij hebt het eten vergeten!', en: '🕵️ You forgot the food!'},
+            {nl: '🕵️ Jij hebt het eten vergeten!', en: 'You forgot the food!'},
         ],
         solution: '🕵️ Jij hebt het eten vergeten!',
         explanation: {
@@ -209,7 +209,7 @@ export const route1: Phrases = [
         },
         answer: {
             nl: '🤵 Sorry! Ik bestel meteen frikandellen met stroopwafel voor iedereen.',
-            en: '🤵 Sorry! I will order frikandellen with stroopwafel for everyone right away.',
+            en: 'Sorry! I will order frikandellen with stroopwafel for everyone right away.',
         },
     },
 ]

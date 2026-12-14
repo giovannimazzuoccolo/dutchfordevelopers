@@ -16,6 +16,20 @@ describe("De Detective data", () => {
     }
   });
 
+  it("English translations carry no emoji prefix", () => {
+    const prefixes = ["🕵️", "👸", "👧", "🤵"];
+    const english = route1.flatMap((phrase) => [
+      phrase.intro.en,
+      ...phrase.questions.map((q) => q.en),
+      phrase.answer.en,
+      phrase.explanation.en,
+      ...detectiveActs.map((act) => act.objective.en),
+    ]);
+    for (const text of english) {
+      expect(prefixes.some((prefix) => text.startsWith(prefix))).toBe(false);
+    }
+  });
+
   it("Q2 justifies informal address to the princess", () => {
     expect(route1[1].intro.nl).toContain("Je kent haar goed");
     expect(route1[1].solution).toContain("Jij hebt");
