@@ -1,4 +1,5 @@
 import Parser from "rss-parser";
+import { isReadableArticle } from "../../utils/readableArticle";
 
 // RSS feeds that work reliably from a server-side environment
 const RSS_FEEDS = ["https://www.nu.nl/rss/Algemeen", "https://www.nrc.nl/rss/"];
@@ -45,7 +46,7 @@ export default defineEventHandler(async () => {
       contentSnippet: item.contentSnippet ?? "",
       source,
     };
-  });
+  }).filter(isReadableArticle);
 
   return { items };
 });
