@@ -31,9 +31,6 @@
       typing-ms="750"
       @ready="replyReady = true"
     />
-    <div v-if="replyReady" class="ml-[52px]">
-      <UIButton @click="$emit('continue', true)">Continue</UIButton>
-    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -43,6 +40,10 @@ interface Answers {
   en: string
   nl: string
 }
+
+const emit = defineEmits<{
+  continue: [payload: boolean];
+}>();
 
 const props = defineProps({
   firstAnswer: Number,
@@ -72,4 +73,16 @@ watch(
     if (value === -1) replyReady.value = false;
   }
 );
+
+// Continue automatically shortly after the reply finishes typing, giving
+// the learner a moment to read the reply and explanation first.
+let autoContinueTimer: ReturnType<typeof setTimeout> | undefined;
+watch(replyReady, (ready) => {
+  if (!ready) return;
+  autoContinueTimer = setTimeout(() => emit("continue", true), 1200);
+});
+
+onUnmounted(() => {
+  if (autoContinueTimer) clearTimeout(autoContinueTimer);
+});
 </script>
