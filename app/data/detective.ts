@@ -51,8 +51,8 @@ export const detectiveActs: DetectiveAct[] = [
         number: 3,
         title: "Back at Court",
         objective: {
-            nl: "Weer beleefd tegen de koningin: U en uw.",
-            en: "Formal again with the Queen: U and uw.",
+            nl: "Wissel van register: U tegen de koningin, je tegen de tuinman.",
+            en: "Switch register: U to the Queen, je to the gardener.",
         },
     },
     {
@@ -146,8 +146,31 @@ export const route1: Phrases = [
     {
         act: 3,
         intro: {
-            nl: '🕵️ Je gaat het raam inspecteren, en je ziet een grote voetstap met wat vuil eraan.',
-            en: 'You go to inspect the window, and you see a big footstep with some dirt attached to it.',
+            nl: '🕵️ Je gaat het raam inspecteren, en je ziet een grote voetstap met wat vuil eraan. In de tuin zie je de tuinman. Je kent hem goed en je praat met hem',
+            en: 'You go to inspect the window, and you see a big footstep with some dirt attached to it. In the garden you see the gardener. You know him well and you talk to him',
+        },
+        questions: [
+            {
+                nl: '🕵️ Waar was je vanmorgen?',
+                en: 'Where were you this morning?',
+            },
+            {nl: '🕵️ Waar was jij vanmorgen?', en: 'Where were you this morning?'},
+        ],
+        solution: '🕵️ Waar was je vanmorgen?',
+        explanation: {
+            nl: 'Je is de onbenadrukte informele vorm: een gewone, neutrale vraag aan de tuinman, die je kent. Jij is benadrukt en klinkt als een beschuldiging.',
+            en: "Je is the unstressed informal form: a normal, neutral question to the gardener you know. Jij is stressed and sounds like an accusation.",
+        },
+        answer: {
+            nl: '🧑‍🌾 Ik was in de tuin, bij de rozen.',
+            en: 'I was in the garden, by the roses.',
+        },
+    },
+    {
+        act: 3,
+        intro: {
+            nl: '🕵️ Je gaat terug naar de koningin met wat je hebt gevonden',
+            en: 'You go back to the queen with what you have found',
         },
         questions: [
             {

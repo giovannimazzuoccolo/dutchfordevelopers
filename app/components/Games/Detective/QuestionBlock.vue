@@ -16,7 +16,7 @@
                 <span v-if="disableTranslation" class="text-xs"> {{ phrases.en }}</span></small
             >
         </GamesDetectiveAutoreveal>
-        <GamesDetectiveAutoreveal :delay="3 + round">
+        <GamesDetectiveAutoreveal v-if="!answered" :delay="3 + round">
             <select
                 class="border border-solid border-black dark:text-black p-2 m-2 rounded"
                 v-model="selection"
@@ -64,6 +64,11 @@ const props = defineProps({
         type: Object as () => Questions,
     },
     onSelection: Function,
+    answered: {
+        required: false,
+        type: Boolean,
+        default: false,
+    },
     disableTranslation: {
         required: true,
         type: Boolean,
