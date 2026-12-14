@@ -14,7 +14,7 @@ const cases = [
     slug: "detective",
     name: "De Detective",
     description:
-      "Be a detective! Discover who stole the Queen's crown. Be careful! Use the stressed form only when you are sure about the culprit. (5 acts, 7 questions)",
+      "Be a detective! Discover who stole the Queen's crown. Be careful! Use the stressed form only when you are sure about the culprit. (5 acts, 6 questions)",
   },
   {
     slug: "deofhet",

@@ -85,29 +85,6 @@ export const route1: Phrases = [
     {
         act: 3,
         intro: {
-            nl: '🕵️ Terug bij de koningin vraag je haar opnieuw of ze iets gezien heeft',
-            en: 'Back with the queen, you ask her again if she saw something',
-        },
-        questions: [
-            {
-                nl: '🕵️ Heb je iets gezien?',
-                en: 'Have you seen something?',
-            },
-            {nl: '🕵️ Heb U iets gezien?', en: 'Have you seen something?'},
-        ],
-        solution: '🕵️ Heb U iets gezien?',
-        explanation: {
-            nl: 'Weer U tegen de koningin: dezelfde beleefde vorm als in act 1, nu met nieuwe informatie.',
-            en: 'U again to the queen: the same formal form as in Act 1, now with new information.',
-        },
-        answer: {
-            nl: '👸 Ik zie iemand uit het raam springen.',
-            en: 'I see someone jumping out from the window',
-        },
-    },
-    {
-        act: 3,
-        intro: {
             nl: '🕵️ Je gaat het raam inspecteren, en je ziet een grote voetstap met wat vuil eraan. In de tuin zie je de tuinman. Je kent hem goed en je praat met hem',
             en: 'You go to inspect the window, and you see a big footstep with some dirt attached to it. In the garden you see the gardener. You know him well and you talk to him',
         },

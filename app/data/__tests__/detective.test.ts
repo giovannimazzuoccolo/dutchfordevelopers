@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { detectiveActs, route1 } from "../detective";
 
 describe("De Detective data", () => {
-  it("has five acts covering seven questions", () => {
+  it("has five acts covering six questions", () => {
     expect(detectiveActs.map((act) => act.number)).toEqual([1, 2, 3, 4, 5]);
-    expect(route1.map((phrase) => phrase.act)).toEqual([1, 2, 3, 3, 3, 4, 5]);
+    expect(route1.map((phrase) => phrase.act)).toEqual([1, 2, 3, 3, 4, 5]);
   });
 
   it("every question has two options, a matching solution, and an explanation", () => {
@@ -36,18 +36,19 @@ describe("De Detective data", () => {
   });
 
   it("Act 3 asks the gardener with unstressed informal je", () => {
-    expect(route1[3].solution).toContain("Waar was je");
-    expect(route1[3].explanation.nl).toContain("onbenadrukte");
-    expect(route1[3].explanation.en).toContain("unstressed");
+    expect(route1[2].solution).toContain("Waar was je");
+    expect(route1[2].explanation.nl).toContain("onbenadrukte");
+    expect(route1[2].explanation.en).toContain("unstressed");
   });
 
   it("Act 4 reports formally to the Queen and Act 5 calls out the butler informally", () => {
-    expect(route1[5].solution).toContain("Uw kok");
-    expect(route1[6].solution).toContain("Jij hebt het eten vergeten");
-    expect(route1[6].answer.nl).toContain("frikandellen met stroopwafel");
+    expect(route1[4].solution).toContain("Uw kok");
+    expect(route1[5].solution).toContain("Jij hebt het eten vergeten");
+    expect(route1[5].answer.nl).toContain("frikandellen met stroopwafel");
   });
 
-  it("Act 3 callback reply is spoken by the Queen", () => {
-    expect(route1[2].answer.nl.startsWith("👸")).toBe(true);
+  it("Act 3 report reply is spoken by the Queen", () => {
+    expect(route1[3].answer.nl.startsWith("👸")).toBe(true);
+    expect(route1[3].solution).toContain("Uw tuinman");
   });
 });

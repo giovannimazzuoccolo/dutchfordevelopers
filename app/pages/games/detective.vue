@@ -26,7 +26,7 @@
             <p class="my-4 dark:text-white">
                 Be a detective! Discover who stole the Queen's crown. Be
                 careful! Use the stressed form only when you are sure about the
-                culprit. (5 acts, 7 questions)
+                culprit. (5 acts, 6 questions)
             </p>
             <div class="flex my-4 dark:text-white justify-between">
                 <p>
