@@ -51,6 +51,7 @@
             <QuestionBlock
                 :round="stepper"
                 :act="detectiveActs[returnPhrase().act - 1]"
+                :phrases="text[stepper].intro"
                 :questions="text[stepper].questions"
                 @onSelection="checkSelection"
                 :answered="firstAnswer !== -1"

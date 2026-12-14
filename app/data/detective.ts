@@ -24,14 +24,15 @@ export type Phrases = Phrase[]
 export interface DetectiveAct {
     number: number
     title: string
+    titleEn: string
 }
 
 export const detectiveActs: DetectiveAct[] = [
-    { number: 1, title: "Aan het hof" },
-    { number: 2, title: "In de bibliotheek" },
-    { number: 3, title: "Terug aan het hof" },
-    { number: 4, title: "Het diner is laat" },
-    { number: 5, title: "De butler is het vergeten" },
+    { number: 1, title: "Aan het hof", titleEn: "At Court" },
+    { number: 2, title: "In de bibliotheek", titleEn: "At the Library" },
+    { number: 3, title: "Terug aan het hof", titleEn: "Back at Court" },
+    { number: 4, title: "Het diner is laat", titleEn: "The Dinner Is Late" },
+    { number: 5, title: "De butler is het vergeten", titleEn: "The Butler Forgot" },
 ]
 
 export const route1: Phrases = [

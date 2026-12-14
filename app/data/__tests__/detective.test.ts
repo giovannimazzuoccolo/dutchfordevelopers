@@ -23,6 +23,7 @@ describe("De Detective data", () => {
       ...phrase.questions.map((q) => q.en),
       phrase.answer.en,
       phrase.explanation.en,
+      ...detectiveActs.map((act) => act.titleEn),
     ]);
     for (const text of english) {
       expect(prefixes.some((prefix) => text.startsWith(prefix))).toBe(false);
