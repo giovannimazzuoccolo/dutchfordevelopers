@@ -17,6 +17,13 @@ describe("SpeechBubble", () => {
     expect(translation.classes()).toContain("text-xs");
   });
 
+  test("shows typing dots before the text when typingMs is set", () => {
+    const wrapper = mount(SpeechBubble, {
+      props: { emoji: "👸", text: "Ik zag iemand rennen.", typingMs: 60000 },
+    });
+    expect(wrapper.findAll('[class*="animate-bounce"]')).toHaveLength(3);
+  });
+
   test("omits the translation paragraph when no translation is given", () => {
     const wrapper = mount(SpeechBubble, {
       props: { emoji: "🕵️", text: "Heb U iets gezien?" },

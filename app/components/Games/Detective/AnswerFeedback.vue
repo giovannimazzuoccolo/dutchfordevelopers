@@ -12,34 +12,27 @@
         {{ firstAnswer === 1 ? "Correct!" : "Not correct!" }}
       </span>
     </div>
-    <div v-if="firstAnswer !== -1">
-      <GamesDetectiveAutoreveal :delay="2">
-        <div class="flex flex-col gap-4">
-          <SpeechBubble
-            :emoji="solutionParts.emoji"
-            :text="solutionParts.text"
-            tone="detective"
-          />
-          <div class="ml-[52px] max-w-md">
-            <p class="text-sm leading-relaxed">{{ explanation?.nl }}</p>
-            <p
-              v-if="disableTranslation"
-              class="mt-1 text-xs italic leading-relaxed text-gray-500 dark:text-gray-400"
-            >
-              {{ explanation?.en }}
-            </p>
-          </div>
-          <SpeechBubble
-            :emoji="answerParts.emoji"
-            :text="answerParts.text"
-            :translation="disableTranslation ? answers.en : undefined"
-            tone="speaker"
-          />
-          <div class="ml-[52px]">
-            <UIButton @click="$emit('continue', true)">Continue</UIButton>
-          </div>
-        </div>
-      </GamesDetectiveAutoreveal>
+    <div v-if="firstAnswer !== -1 && replyReady" class="ml-[52px] max-w-md">
+      <p class="text-sm leading-relaxed">{{ explanation?.nl }}</p>
+      <p
+        v-if="disableTranslation"
+        class="mt-1 text-xs italic leading-relaxed text-gray-500 dark:text-gray-400"
+      >
+        {{ explanation?.en }}
+      </p>
+    </div>
+    <SpeechBubble
+      v-if="firstAnswer !== -1"
+      :key="answers.nl"
+      :emoji="answerParts.emoji"
+      :text="answerParts.text"
+      :translation="disableTranslation ? answers.en : undefined"
+      tone="speaker"
+      typing-ms="750"
+      @ready="replyReady = true"
+    />
+    <div v-if="replyReady" class="ml-[52px]">
+      <UIButton @click="$emit('continue', true)">Continue</UIButton>
     </div>
   </div>
 </template>
@@ -53,7 +46,6 @@ interface Answers {
 
 const props = defineProps({
   firstAnswer: Number,
-  solution: String,
   explanation: {
     type: Object as () => { nl: string; en: string },
     required: false,
@@ -71,6 +63,13 @@ function splitEmoji(value?: string) {
   return { emoji: parts[0] ?? "💬", text: parts.slice(1).join(" ") };
 }
 
-const solutionParts = computed(() => splitEmoji(props.solution));
 const answerParts = computed(() => splitEmoji(props.answers.nl));
+const replyReady = ref(false);
+
+watch(
+  () => props.firstAnswer,
+  (value) => {
+    if (value === -1) replyReady.value = false;
+  }
+);
 </script>

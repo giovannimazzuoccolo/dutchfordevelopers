@@ -55,11 +55,12 @@
                 :questions="text[stepper].questions"
                 @onSelection="checkSelection"
                 :answered="firstAnswer !== -1"
+                :selected-answer="selection"
+                :solution="returnPhrase().solution"
                 :disableTranslation="!disableTranslations"
             />
             <AnswerFeedback
                 :firstAnswer="firstAnswer"
-                :solution="returnPhrase().solution"
                 :explanation="returnPhrase().explanation"
                 :answers="returnPhrase().answer"
                 @continue="nextStep"
@@ -97,6 +98,7 @@ const hasPastScore = ref<boolean>(false);
 const isSaved = ref<boolean>(false);
 const stepper = ref<number>(0);
 const firstAnswer = ref<number>(-1);
+const selection = ref<string>("");
 const disableTranslations = ref<boolean>(false);
 
 function nextStep() {
@@ -106,6 +108,7 @@ function nextStep() {
     } else {
         stepper.value++;
         firstAnswer.value = -1; //resetting the answers
+        selection.value = "";
     }
 }
 
@@ -130,6 +133,7 @@ function tryAgain() {
 }
 
 function checkSelection(answer: string) {
+    selection.value = answer;
     if (returnPhrase().solution === answer) {
         firstAnswer.value = 1;
         correctSentences.value++;

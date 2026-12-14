@@ -4,32 +4,30 @@
             <p class="text-sm font-bold uppercase tracking-wide text-main-orange">Akte {{ act.number }} — {{ act.title }}</p>
             <p v-if="disableTranslation" class="mt-0.5 text-xs italic text-gray-500 dark:text-gray-400">Act {{ act.number }} — {{ act.titleEn }}</p>
         </div>
-        <GamesDetectiveAutoreveal v-if="!answered" :delay="2 + round">
-            <SpeechBubble
-                :emoji="introParts.emoji"
-                :text="introParts.text"
-                :translation="disableTranslation ? phrases.en : undefined"
-            />
-        </GamesDetectiveAutoreveal>
-        <GamesDetectiveAutoreveal v-if="!answered" :delay="3 + round">
-            <div class="flex flex-col gap-2 min-[640px]:pl-[52px] sm:flex-row sm:items-center">
-                <select
-                    v-model="selection"
-                    aria-label="Kies je zin"
-                    class="min-h-11 flex-1 rounded-xl border border-gray-300 bg-white px-3 text-base text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
-                >
-                    <optgroup :label="questions[0].en" />
-                    <option>
-                        {{ questions[0].nl }}
-                    </option>
-                    <option>
-                        {{ questions[1].nl }}
-                    </option>
-                </select>
-                <UIButton class="min-h-11" @click="$emit('onSelection', selection)">Select</UIButton>
-            </div>
-            <br />
-        </GamesDetectiveAutoreveal>
+        <SpeechBubble
+            v-if="!answered"
+            :key="phrases.nl"
+            :emoji="introParts.emoji"
+            :text="introParts.text"
+            :translation="disableTranslation ? phrases.en : undefined"
+            typing-ms="750"
+            @ready="contextReady = true"
+        />
+        <div v-if="contextReady" class="flex flex-col gap-2 min-[640px]:pl-[52px]">
+            <button
+                v-for="option in displayOptions"
+                :key="option.nl"
+                type="button"
+                :disabled="answered"
+                class="min-h-11 w-full rounded-2xl rounded-tl-sm px-4 py-3 text-left text-base leading-relaxed shadow-sm transition-all duration-200"
+                :class="optionClasses(option.nl)"
+                @click="$emit('onSelection', option.nl)"
+            >
+                <span v-if="answered && option.nl === solution" aria-hidden="true">✓ </span>
+                <span v-else-if="answered && option.nl === selectedAnswer" aria-hidden="true">✗ </span>
+                {{ optionText(option.nl) }}
+            </button>
+        </div>
     </div>
 </template>
 <script setup lang="ts">
@@ -42,8 +40,6 @@ interface Phrases {
 }
 
 type Questions = Phrases[];
-
-const selection = ref("");
 
 const props = defineProps({
     act: {
@@ -68,6 +64,16 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    selectedAnswer: {
+        required: false,
+        type: String,
+        default: "",
+    },
+    solution: {
+        required: false,
+        type: String,
+        default: "",
+    },
     disableTranslation: {
         required: true,
         type: Boolean,
@@ -79,5 +85,39 @@ function splitEmoji(value: string) {
     return { emoji: parts[0] ?? "💬", text: parts.slice(1).join(" ") };
 }
 
+function optionText(value: string) {
+    return splitEmoji(value).text;
+}
+
 const introParts = computed(() => splitEmoji(props.phrases.nl));
+
+const contextReady = ref(props.answered);
+watch(
+    () => props.phrases.nl,
+    () => {
+        contextReady.value = false;
+    }
+);
+
+const displayOptions = computed(() => {
+    if (!props.answered) return props.questions;
+    // After answering, show the correct bubble last (at the bottom),
+    // below the player's choice for easy comparison.
+    return [...props.questions].sort((a, b) =>
+        a.nl === props.solution ? 1 : b.nl === props.solution ? -1 : 0
+    );
+});
+
+function optionClasses(nl: string) {
+    if (!props.answered) {
+        return "bg-main-orange/10 text-gray-900 ring-1 ring-main-orange/20 hover:bg-main-orange/20 hover:ring-main-orange/40 dark:bg-slate-700 dark:text-white";
+    }
+    if (nl === props.solution) {
+        return "bg-emerald-500/10 font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300";
+    }
+    if (nl === props.selectedAnswer) {
+        return "bg-red-500/10 text-red-700 ring-1 ring-inset ring-red-500/25 dark:text-red-300";
+    }
+    return "bg-gray-100 text-gray-500 opacity-60 dark:bg-slate-700 dark:text-gray-400";
+}
 </script>
