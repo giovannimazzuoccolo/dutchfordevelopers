@@ -13,7 +13,7 @@
                 </h2>
                 <p class="text-white">
                     You selected
-                    {{ correctSentences }} corrected sentences, the previous
+                    {{ correctSentences }} correct sentences, the previous
                     best score was {{ pastScore }} sentences!
                 </p>
                 <div class="flex gap-4">
@@ -26,7 +26,7 @@
             <p class="my-4 dark:text-white">
                 Be a detective! Discover who stole the Queen's crown. Be
                 careful! Use the stressed form only when you are sure about the
-                culprit. (2 rounds)
+                culprit. (5 acts, 6 questions)
             </p>
             <div class="flex my-4 dark:text-white justify-between">
                 <p>
@@ -50,6 +50,7 @@
             </div>
             <QuestionBlock
                 :round="stepper"
+                :act="detectiveActs[returnPhrase().act - 1]"
                 :phrases="text[stepper].intro"
                 :questions="text[stepper].questions"
                 @onSelection="checkSelection"
@@ -57,6 +58,8 @@
             />
             <AnswerFeedback
                 :firstAnswer="firstAnswer"
+                :solution="returnPhrase().solution"
+                :explanation="returnPhrase().explanation"
                 :answers="returnPhrase().answer"
                 @continue="nextStep"
                 :disableTranslation="!disableTranslations"
@@ -72,7 +75,7 @@
 import { storeToRefs } from "pinia";
 import AnswerFeedback from "~/components/Games/Detective/AnswerFeedback.vue";
 import QuestionBlock from "~/components/Games/Detective/QuestionBlock.vue";
-import { type Phrases, route1 } from "~/data/detective";
+import { detectiveActs, type Phrases, route1 } from "~/data/detective";
 import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import { seoFor } from "~/utils/seo";
@@ -96,7 +99,7 @@ const firstAnswer = ref<number>(-1);
 const disableTranslations = ref<boolean>(false);
 
 function nextStep() {
-    if (stepper.value === 3) {
+    if (stepper.value === text.value.length - 1) {
         success.value = true;
         completed();
     } else {

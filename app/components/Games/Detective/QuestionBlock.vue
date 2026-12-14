@@ -1,5 +1,9 @@
 <template>
     <div class="flex justify-center flex-col gap-6 items-center">
+        <div v-if="act" class="text-center">
+            <p class="text-sm font-bold uppercase tracking-wide text-main-orange">Act {{ act.number }} — {{ act.title }}</p>
+            <p><small>{{ disableTranslation ? act.objective.en : act.objective.nl }}</small></p>
+        </div>
         <GamesDetectiveAutoreveal :delay="1 + round">
             🕵️ Je bent een detective<br />
             <span v-if="disableTranslation">
@@ -31,6 +35,8 @@
     </div>
 </template>
 <script setup lang="ts">
+import type { DetectiveAct } from "~/data/detective";
+
 interface Phrases {
     en: string;
     nl: string;
@@ -41,6 +47,10 @@ type Questions = Phrases[];
 const selection = ref("");
 
 const props = defineProps({
+    act: {
+        required: false,
+        type: Object as () => DetectiveAct,
+    },
     round: {
       required: true,
       type: Number,
