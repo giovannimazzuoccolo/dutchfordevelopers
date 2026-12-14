@@ -5,7 +5,6 @@
             <p v-if="disableTranslation" class="mt-0.5 text-xs italic text-gray-500 dark:text-gray-400">Act {{ act.number }} — {{ act.titleEn }}</p>
         </div>
         <SpeechBubble
-            v-if="!answered"
             :key="phrases.nl"
             :emoji="introParts.emoji"
             :text="introParts.text"

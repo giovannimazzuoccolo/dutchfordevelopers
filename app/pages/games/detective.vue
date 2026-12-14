@@ -48,24 +48,32 @@
                     Enable English Translations
                 </p>
             </div>
-            <QuestionBlock
-                :round="stepper"
-                :act="detectiveActs[returnPhrase().act - 1]"
-                :phrases="text[stepper].intro"
-                :questions="text[stepper].questions"
-                @onSelection="checkSelection"
-                :answered="firstAnswer !== -1"
-                :selected-answer="selection"
-                :solution="returnPhrase().solution"
-                :disableTranslation="!disableTranslations"
-            />
-            <AnswerFeedback
-                :firstAnswer="firstAnswer"
-                :explanation="returnPhrase().explanation"
-                :answers="returnPhrase().answer"
-                @continue="nextStep"
-                :disableTranslation="!disableTranslations"
-            />
+            <div class="flex flex-col gap-8">
+                <template v-for="(phrase, idx) in text.slice(0, revealedCount)" :key="idx">
+                    <div class="flex flex-col gap-4">
+                        <QuestionBlock
+                            :key="`q-${idx}`"
+                            :round="idx"
+                            :act="actFor(idx)"
+                            :phrases="phrase.intro"
+                            :questions="phrase.questions"
+                            @onSelection="checkSelection(idx, $event)"
+                            :answered="answers[idx] !== null"
+                            :selected-answer="answers[idx] ?? ''"
+                            :solution="phrase.solution"
+                            :disableTranslation="!disableTranslations"
+                        />
+                        <AnswerFeedback
+                            v-if="answers[idx]"
+                            :first-answer="answers[idx] === phrase.solution ? 1 : 0"
+                            :explanation="phrase.explanation"
+                            :answers="phrase.answer"
+                            @continue="continueFrom(idx)"
+                            :disableTranslation="!disableTranslations"
+                        />
+                    </div>
+                </template>
+            </div>
         </div>
         <UIAccordion
             title="Instructions"
@@ -91,24 +99,47 @@ const { isLogged } = useUsers();
 useSeoMeta(seoFor("detective", "De Detective"));
 
 const text = ref<Phrases>(route1);
-const correctSentences = ref<number>(0);
 const success = ref<boolean>(false);
 const pastScore = ref<number>(0);
 const hasPastScore = ref<boolean>(false);
 const isSaved = ref<boolean>(false);
-const stepper = ref<number>(0);
-const firstAnswer = ref<number>(-1);
-const selection = ref<string>("");
 const disableTranslations = ref<boolean>(false);
 
-function nextStep() {
-    if (stepper.value === text.value.length - 1) {
+// The conversation transcript: one entry per question, revealed as the
+// player progresses. Past questions stay mounted (locked bubbles, feedback,
+// replies) — nothing is deleted when the next question arrives.
+const answers = ref<(string | null)[]>(route1.map(() => null));
+const revealedCount = ref<number>(1);
+
+const correctSentences = computed(
+    () =>
+        answers.value.filter(
+            (answer, idx) => answer !== null && answer === route1[idx]?.solution
+        ).length
+);
+
+function actFor(idx: number) {
+    const phrase = route1[idx];
+    const previous = route1[idx - 1];
+    if (!phrase || phrase.act === previous?.act) return undefined;
+    return detectiveActs[phrase.act - 1];
+}
+
+function continueFrom(idx: number) {
+    if (idx === text.value.length - 1) {
         success.value = true;
         completed();
     } else {
-        stepper.value++;
-        firstAnswer.value = -1; //resetting the answers
-        selection.value = "";
+        revealedCount.value = idx + 2;
+        nextTick(() => {
+            const reduceMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: reduceMotion ? "auto" : "smooth",
+            });
+        });
     }
 }
 
@@ -124,22 +155,13 @@ async function completed() {
     }
 }
 
-function returnPhrase() {
-    return route1[stepper.value];
-}
-
 function tryAgain() {
     window.location.reload(); // find a better way to reset the state
 }
 
-function checkSelection(answer: string) {
-    selection.value = answer;
-    if (returnPhrase().solution === answer) {
-        firstAnswer.value = 1;
-        correctSentences.value++;
-    } else {
-        firstAnswer.value = 0;
-    }
+function checkSelection(idx: number, answer: string) {
+    if (answers.value[idx] !== null) return;
+    answers.value[idx] = answer;
 }
 
 function triggerTranslations() {

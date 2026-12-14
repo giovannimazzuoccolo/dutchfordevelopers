@@ -12,7 +12,7 @@
         {{ firstAnswer === 1 ? "Correct!" : "Not correct!" }}
       </span>
     </div>
-    <div v-if="firstAnswer !== -1 && replyReady" class="ml-[52px] max-w-md">
+    <div v-if="firstAnswer !== -1" class="ml-[52px] max-w-md">
       <p class="text-sm leading-relaxed">{{ explanation?.nl }}</p>
       <p
         v-if="disableTranslation"

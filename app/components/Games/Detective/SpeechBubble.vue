@@ -15,7 +15,7 @@
           : 'bg-gray-100 dark:bg-slate-700'
       "
     >
-      <span class="sr-only">{{ text }}</span>
+      <span v-if="isTyping" class="sr-only">{{ text }}</span>
       <p v-if="isTyping" class="flex items-center gap-1 py-1" aria-hidden="true">
         <span
           v-for="dot in 3"
