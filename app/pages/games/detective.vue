@@ -13,8 +13,8 @@
                 </h2>
                 <p class="text-white">
                     You selected
-                    {{ correctSentences }} correct sentences, the previous
-                    best score was {{ pastScore }} sentences!
+                    {{ correctSentences }} correct sentences<template v-if="isLogged()">, the previous
+                    best score was {{ pastScore }} sentences</template>!
                 </p>
                 <div class="flex gap-4">
                     <UIButton v-if="checkIfScoreIsBetter()" @click="saveScore"

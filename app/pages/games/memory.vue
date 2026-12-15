@@ -13,8 +13,8 @@
                 </h2>
                 <p class="text-white">
                     You completed the game in
-                    {{ secondsToTime() }} seconds, previous best score was
-                    {{ pastScore }} seconds
+                    {{ secondsToTime() }} seconds<template v-if="isLogged()">, previous best score was
+                    {{ pastScore }} seconds</template>
                 </p>
                 <div class="flex gap-4">
                     <p v-if="isSaved" class="text-white py-2 px-4">Saved!</p>
