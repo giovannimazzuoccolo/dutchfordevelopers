@@ -16,6 +16,10 @@
                     {{ correctSentences }} correct sentences<template v-if="isLogged()">, the previous
                     best score was {{ pastScore }} sentences</template>!
                 </p>
+                <p v-if="!isLogged()" class="text-white text-center px-4">
+                    <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
+                    to save your score!
+                </p>
                 <div class="flex gap-4">
                     <UIButton v-if="checkIfScoreIsBetter()" @click="saveScore"
                         >Save
