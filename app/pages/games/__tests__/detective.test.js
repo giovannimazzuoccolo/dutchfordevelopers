@@ -91,6 +91,8 @@ describe("Detective success overlay", () => {
     const viewConversation = wrapper
       .findAll("button")
       .find((b) => b.text().includes("View conversation"));
+    expect(viewConversation.classes()).toContain("underline");
+    expect(viewConversation.classes()).not.toContain("bg-main-orange");
     await viewConversation.trigger("click");
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
 

@@ -27,14 +27,18 @@
                         <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
                         to save your score!
                     </p>
-                    <div class="flex flex-wrap justify-center gap-4">
+                    <div class="flex flex-wrap items-center justify-center gap-4">
                         <UIButton v-if="checkIfScoreIsBetter()" @click="saveScore"
                             >Save
                         </UIButton>
                         <UIButton @click="tryAgain">Try again</UIButton>
-                        <UIButton @click="showSuccess = false"
-                            >View conversation</UIButton
+                        <button
+                            type="button"
+                            class="text-main-orange underline hover:text-white transition ease-in-out"
+                            @click="showSuccess = false"
                         >
+                            View conversation
+                        </button>
                     </div>
                 </div>
             </div>
