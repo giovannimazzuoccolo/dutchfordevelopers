@@ -3,28 +3,39 @@
         <UITitle as="h1" orange="De" blue="Detective" />
         <div class="relative">
             <div
-                v-if="success"
-                class="flex justify-center items-center absolute top-0 h-full z-10 w-full bg-gray-700/80 backdrop-blur-l flex-col gap-4 round"
+                v-if="success && showSuccess"
+                class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-700/80 p-4 backdrop-blur-l"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detective-success-title"
             >
-                <h2
-                    class="text-3xl md:text-5xl text-bold text-main-orange uppercase text-center"
+                <div
+                    class="my-auto flex w-full max-w-lg flex-col items-center gap-4 rounded-2xl bg-gray-800/95 p-6 shadow-2xl"
                 >
-                    🎉 Gefeliciteerd 🎉
-                </h2>
-                <p class="text-white">
-                    You selected
-                    {{ correctSentences }} correct sentences<template v-if="isLogged()">, the previous
-                    best score was {{ pastScore }} sentences</template>!
-                </p>
-                <p v-if="!isLogged()" class="text-white text-center px-4">
-                    <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
-                    to save your score!
-                </p>
-                <div class="flex gap-4">
-                    <UIButton v-if="checkIfScoreIsBetter()" @click="saveScore"
-                        >Save
-                    </UIButton>
-                    <UIButton @click="tryAgain">Try again</UIButton>
+                    <h2
+                        id="detective-success-title"
+                        class="text-3xl md:text-5xl text-bold text-main-orange uppercase text-center"
+                    >
+                        🎉 Gefeliciteerd 🎉
+                    </h2>
+                    <p class="text-white text-center">
+                        You selected
+                        {{ correctSentences }} correct sentences<template v-if="isLogged()">, the previous
+                        best score was {{ pastScore }} sentences</template>!
+                    </p>
+                    <p v-if="!isLogged()" class="text-white text-center px-4">
+                        <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
+                        to save your score!
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <UIButton v-if="checkIfScoreIsBetter()" @click="saveScore"
+                            >Save
+                        </UIButton>
+                        <UIButton @click="tryAgain">Try again</UIButton>
+                        <UIButton @click="showSuccess = false"
+                            >View conversation</UIButton
+                        >
+                    </div>
                 </div>
             </div>
             <p class="my-4 dark:text-white">
@@ -83,6 +94,12 @@
             title="Instructions"
             text="Select which question you want to ask. Be formal with the Queen!"
         />
+        <UIButton
+            v-if="success && !showSuccess"
+            class="fixed bottom-4 left-1/2 z-40 -translate-x-1/2"
+            @click="showSuccess = true"
+            >Show result</UIButton
+        >
     </SharedContainer>
 </template>
 <script setup lang="ts">
@@ -104,6 +121,7 @@ useSeoMeta(seoFor("detective", "De Detective"));
 
 const text = ref<Phrases>(route1);
 const success = ref<boolean>(false);
+const showSuccess = ref<boolean>(true);
 const pastScore = ref<number>(0);
 const hasPastScore = ref<boolean>(false);
 const isSaved = ref<boolean>(false);
@@ -132,6 +150,7 @@ function actFor(idx: number) {
 function continueFrom(idx: number) {
     if (idx === text.value.length - 1) {
         success.value = true;
+        showSuccess.value = true;
         completed();
     } else {
         revealedCount.value = idx + 2;
