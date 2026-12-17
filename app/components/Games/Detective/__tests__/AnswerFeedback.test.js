@@ -25,6 +25,8 @@ describe("AnswerFeedback auto-continue", () => {
     });
 
     expect(wrapper.text()).not.toContain("Continue");
+    expect(wrapper.text()).not.toContain("Correct!");
+    expect(wrapper.text()).not.toContain("Not correct!");
     expect(wrapper.emitted("continue")).toBeUndefined();
 
     await vi.advanceTimersByTimeAsync(750);

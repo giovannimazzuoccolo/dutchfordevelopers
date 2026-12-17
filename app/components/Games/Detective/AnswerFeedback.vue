@@ -1,17 +1,5 @@
 <template>
   <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
-    <div v-if="firstAnswer !== -1">
-      <span
-        class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold"
-        :class="
-          firstAnswer === 1
-            ? 'bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-400'
-            : 'bg-red-500/10 text-red-700 ring-1 ring-inset ring-red-500/25 dark:text-red-400'
-        "
-      >
-        {{ firstAnswer === 1 ? "Correct!" : "Not correct!" }}
-      </span>
-    </div>
     <div v-if="firstAnswer !== -1" class="ml-[52px] max-w-md">
       <p class="text-sm leading-relaxed">{{ explanation?.nl }}</p>
       <p
