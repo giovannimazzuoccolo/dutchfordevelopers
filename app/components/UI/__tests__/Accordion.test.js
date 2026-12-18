@@ -32,13 +32,10 @@ describe("UI Accordion", () => {
     expect(icon.classes()).toContain("motion-reduce:transition-none");
   });
 
-  test("compact adds the left-aligned width cap, default does not", () => {
-    const normal = mountAccordion();
-    expect(normal.classes()).not.toContain("max-w-xl");
-
-    const compact = mountAccordion({ compact: true });
-    expect(compact.classes()).toContain("max-w-xl");
-    expect(compact.classes()).not.toContain("mx-auto");
+  test("is full width without a width cap", () => {
+    const wrapper = mountAccordion({ compact: true });
+    expect(wrapper.classes()).toContain("w-full");
+    expect(wrapper.classes()).not.toContain("max-w-xl");
   });
 
   test("uses one compact surface with small text and dark mode colors", () => {

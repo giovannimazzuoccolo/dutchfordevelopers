@@ -27,7 +27,6 @@
         bet and don't lose your fake guilder!
       </p>
       <UIAccordion
-        compact
         title="Instructions"
         text="Select from the dropdown 'De' or 'Het', and make your bet! If you win you receive your bet doubled!"
       />

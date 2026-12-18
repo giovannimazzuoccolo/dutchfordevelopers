@@ -48,7 +48,6 @@
                 culprit. (5 acts, 6 questions)
             </p>
             <UIAccordion
-                compact
                 title="Instructions"
                 text="Select which question you want to ask. Be formal with the Queen!"
             />
