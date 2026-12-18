@@ -1,7 +1,7 @@
 <template>
     <details
         class="group my-2 rounded-xl border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800"
-        :class="compact ? 'mx-auto w-full max-w-xl' : 'w-full'"
+        :class="compact ? 'w-full max-w-xl' : 'w-full'"
     >
         <summary
             class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-gray-900 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main-orange dark:text-white [&::-webkit-details-marker]:hidden"
