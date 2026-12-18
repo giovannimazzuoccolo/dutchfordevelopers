@@ -25,6 +25,7 @@
         line as short as possible
       </p>
       <UIAccordion
+        thin
         title="Instructions"
         text="Select the right verb form to gain points. If you make a mistake, a new element goes to the queue. If the line reaches 10 verbs you lost."
       />

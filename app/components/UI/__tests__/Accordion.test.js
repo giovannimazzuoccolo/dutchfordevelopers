@@ -38,6 +38,19 @@ describe("UI Accordion", () => {
     expect(wrapper.classes()).not.toContain("max-w-xl");
   });
 
+  test("thin renders a slimmer bar and body, default keeps regular height", () => {
+    const normal = mountAccordion();
+    expect(normal.find("summary").classes()).toContain("min-h-11");
+    expect(normal.find("p").classes()).toContain("pb-3");
+
+    const thin = mountAccordion({ thin: true });
+    expect(thin.find("summary").classes()).toContain("min-h-9");
+    expect(thin.find("summary").classes()).toContain("py-1.5");
+    expect(thin.find("p").classes()).toContain("pb-2");
+    expect(thin.classes()).toContain("w-full");
+    expect(thin.classes()).not.toContain("max-w-xl");
+  });
+
   test("uses one compact surface with small text and dark mode colors", () => {
     const wrapper = mountAccordion();
     expect(wrapper.classes()).toContain("rounded-xl");

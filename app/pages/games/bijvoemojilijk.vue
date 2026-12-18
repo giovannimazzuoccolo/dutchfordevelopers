@@ -27,6 +27,7 @@
                 Play bijvoemojilijk, how many emojis you can guess?
             </p>
             <UIAccordion
+                thin
                 title="Instructions"
                 text="Guess the emoji according the dutch adjective!"
             />

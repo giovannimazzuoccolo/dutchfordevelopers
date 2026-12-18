@@ -33,6 +33,7 @@
                 Turn up your volume to hear the Dutch pronunciation
             </p>
             <UIAccordion
+                thin
                 title="Instructions"
                 text="Select two cards, and match the same ones. Fight against the time!"
             />
