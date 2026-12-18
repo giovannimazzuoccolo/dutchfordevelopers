@@ -6,6 +6,7 @@ class FakeUtterance {
   lang = "";
   voice: SpeechSynthesisVoice | null = null;
   rate = 1;
+  pitch = 1;
 
   constructor(text: string) {
     this.text = text;
@@ -63,6 +64,29 @@ describe("speakDutch", () => {
     expect(synth.getVoices).toHaveBeenCalled();
     expect(spoken[0].voice?.lang).toBe("nl-BE");
     expect(spoken[0].lang).toBe("nl-BE");
+  });
+
+  it("prefers a female Dutch voice over a male nl-NL voice", () => {
+    const xander = { name: "Xander", lang: "nl-NL" } as SpeechSynthesisVoice;
+    const ellen = { name: "Ellen", lang: "nl-BE" } as SpeechSynthesisVoice;
+    const { spoken } = stubSynth([xander, ellen]);
+
+    speakDutch("Hoi Daan", [xander, ellen]);
+
+    expect(spoken[0].voice?.name).toBe("Ellen");
+    expect(spoken[0].voice?.lang).toBe("nl-BE");
+    expect(spoken[0].lang).toBe("nl-BE");
+    expect(spoken[0].pitch).toBe(1);
+  });
+
+  it("raises pitch when only a male Dutch voice is available", () => {
+    const xander = { name: "Xander", lang: "nl-NL" } as SpeechSynthesisVoice;
+    const { spoken } = stubSynth([xander]);
+
+    speakDutch("Hoi Daan", [xander]);
+
+    expect(spoken[0].voice?.name).toBe("Xander");
+    expect(spoken[0].pitch).toBeGreaterThan(1);
   });
 
   it("sets nl-NL when no Dutch voice is available", () => {
