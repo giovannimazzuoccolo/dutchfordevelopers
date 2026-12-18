@@ -26,6 +26,11 @@
         Play "De or (b)het", guess if the word is a de or an het word, do your
         bet and don't lose your fake guilder!
       </p>
+      <UIAccordion
+        compact
+        title="Instructions"
+        text="Select from the dropdown 'De' or 'Het', and make your bet! If you win you receive your bet doubled!"
+      />
       <div class="flex my-4 dark:text-white justify-between">
         <p>
           Guilder: <strong>{{ money }} G</strong>
@@ -52,10 +57,6 @@
         <UIButton @click="bet(500)" :disabled="money < 500">Bet 500G</UIButton>
       </div>
 
-      <UIAccordion
-        title="Instructions"
-        text="Select from the dropdown 'De' or 'Het', and make your bet! If you win you receive your bet doubled!"
-      />
     </div>
   </SharedContainer>
 </template>

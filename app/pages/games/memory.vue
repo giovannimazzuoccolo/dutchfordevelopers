@@ -32,6 +32,11 @@
                 Play memory, the game that helps you with your Dutch vocabulary.
                 Turn up your volume to hear the Dutch pronunciation
             </p>
+            <UIAccordion
+                compact
+                title="Instructions"
+                text="Select two cards, and match the same ones. Fight against the time!"
+            />
             <div class="flex my-4 dark:text-white justify-between">
                 <p>
                     Name: <strong>{{ name }}</strong>
@@ -50,10 +55,6 @@
                     />
                 </template>
             </div>
-            <UIAccordion
-                title="Instructions"
-                text="Select two cards, and match the same ones. Fight against the time!"
-            />
         </div>
     </SharedContainer>
 </template>

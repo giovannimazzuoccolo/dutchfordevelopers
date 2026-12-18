@@ -26,6 +26,11 @@
             <p class="my-4 dark:text-white">
                 Play bijvoemojilijk, how many emojis you can guess?
             </p>
+            <UIAccordion
+                compact
+                title="Instructions"
+                text="Guess the emoji according the dutch adjective!"
+            />
             <div class="flex my-4 dark:text-white justify-between">
                 <p>Score: {{ score }}</p>
                 <p>Lives: <span v-for="i in lives" :key="i">❤️</span></p>
@@ -55,10 +60,6 @@
                 </div>
             </div>
 
-            <UIAccordion
-                title="Instructions"
-                text="Guess the emoji according the dutch adjective!"
-            />
         </div>
     </SharedContainer>
 </template>

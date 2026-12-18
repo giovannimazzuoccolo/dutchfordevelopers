@@ -47,6 +47,11 @@
                 careful! Use the stressed form only when you are sure about the
                 culprit. (5 acts, 6 questions)
             </p>
+            <UIAccordion
+                compact
+                title="Instructions"
+                text="Select which question you want to ask. Be formal with the Queen!"
+            />
             <div class="flex my-4 dark:text-white justify-between">
                 <p>
                     Correct sentences:
@@ -94,10 +99,6 @@
                 </template>
             </div>
         </div>
-        <UIAccordion
-            title="Instructions"
-            text="Select which question you want to ask. Be formal with the Queen!"
-        />
         <UIButton
             v-if="success && !showSuccess"
             class="fixed bottom-4 left-1/2 z-40 -translate-x-1/2"

@@ -24,6 +24,11 @@
         Play passport control, put the verbs in the right queue and keep the
         line as short as possible
       </p>
+      <UIAccordion
+        compact
+        title="Instructions"
+        text="Select the right verb form to gain points. If you make a mistake, a new element goes to the queue. If the line reaches 10 verbs you lost."
+      />
       <div class="flex my-4 dark:text-white justify-between">
         <p>
           Verbs in line: <strong>{{ line }}</strong>
@@ -124,10 +129,6 @@
           </div>
         </div>
       </div>
-      <UIAccordion
-        title="Instructions"
-        text="Select the right verb form to gain points. If you make a mistake, a new element goes to the queue. If the line reaches 10 verbs you lost."
-      />
     </div>
   </SharedContainer>
 </template>
