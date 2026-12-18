@@ -6,7 +6,6 @@
         v-if="finished && lastAnswered"
         :score="score"
         :total="round.length"
-        :guesses="guesses"
         :last-sentence="lastAnswered.sentence"
         :last-guess="lastAnswered.guess"
         :last-correct="lastAnswered.correct"
@@ -16,7 +15,6 @@
         :has-past-score="hasPastScore"
         :saved="isSaved"
         :saving="isSaving"
-        description="Play Fiets of Sofa: help Daan decide whether the weather is good for cycling or better spent on the sofa."
         @save="saveScore"
         @retry-best="loadBestScore"
         @try-again="tryAgain"
@@ -149,8 +147,6 @@ const lastAnswered = computed(() => {
   if (!sentence || !result) return null;
   return { sentence, guess: result.guess, correct: result.correct };
 });
-
-const guesses = computed(() => results.value.map((result) => result.guess));
 
 function clearLockTimer() {
   if (lockTimer) {

@@ -16,7 +16,7 @@ Add a short, friendly Dutch-reading mini-game to the games dashboard. A neighbou
 - Immediate advancement after a guess with no Next button. Feedback for the sentence just answered stays visible in a compact "Previous sentence" panel, hidden during the first round.
 - Hover glow and a small emoji animation on pointer devices, matching keyboard focus feedback, and a clear pressed state on touch.
 - Correct or incorrect feedback announced through `aria-live`, and never conveyed by colour alone.
-- A finish overlay with score, last-sentence feedback, a copyable emoji result, a login link when logged out, and best-score saving when logged in.
+- A finish overlay with score, last-sentence feedback, a login link when logged out, and best-score saving when logged in.
 - Simple copy and presentation: no streak, no decorative emoji headers, and no em dashes in game text.
 - Unit and integration tests; `npm test` and `npm run build` pass.
 
@@ -85,17 +85,8 @@ Add a short, friendly Dutch-reading mini-game to the games dashboard. A neighbou
 - Heading: `Gefeliciteerd` with no decorative emojis.
 - Summary: "You got 7 out of 10 right." There is no best streak line.
 - Last sentence feedback block labelled "Last sentence".
-- Emoji trail of the player's 10 choices, for example `🚲🛋️🚲🚲…`.
-- **Copy result** button. Exact copied text:
-
-  ```text
-  Fiets of Sofa
-  🚲🛋️🚲🚲🛋️🚲🛋️🚲🚲🛋️
-  7/10 correct
-  ```
-
-  After success the button shows "Copied!" and a polite status says "Result copied" for about two seconds. If clipboard access is missing or fails, it does not claim success. A status message asks the player to select the result above instead.
-- Logged out: description and "Log in to save your score!" link matching the other games, plus Copy result and Try again. No scores request is made.
+- No emoji trail, no description paragraph, and no Copy result button or copy status.
+- Logged out: "Log in to save your score!" link and Try again as the only button. No scores request is made.
 - Logged in, best-score lookup states:
   - `loading`: Save is hidden and a note says "Checking your best score…".
   - `ready`: shows "Your best score is N out of 10." or "No saved score yet." Save appears only when the score is positive, strictly greater than the previous best, not already saved and not currently saving.
@@ -111,8 +102,8 @@ Use the existing `useScores` store and `/api/scores` endpoints with `gameRoute =
 - On finishing a logged-in round, fetch the player's rows for this game, pick the highest numeric score and remember that row's id.
 - Save updates that existing row when present, otherwise creates one. This keeps one row per player and game.
 - Saving is only available for a strictly better score. A 0/10 round is not saved.
-- Logged-out players can play full rounds and copy results. Nothing is sent to the scores API.
-- No streak or best streak is tracked, displayed or copied.
+- Logged-out players can play full rounds. Nothing is sent to the scores API.
+- No streak or best streak is tracked or displayed.
 
 ## Dataset rules
 
@@ -138,10 +129,10 @@ New:
 
 - `app/pages/games/fiets-of-sofa.vue`: page frame, round state, input lock, live region, focus return, score lookup and saving, SEO meta.
 - `app/data/fietsOfSofa.ts`: `FietsOfSofaAnswer`, `FietsOfSofaSentence`, `fietsOfSofaSentences`.
-- `app/utils/fietsOfSofa.ts`: `ROUND_SIZE`, `INPUT_LOCK_MS`, `CHOICE_EMOJI`, `CHOICE_LABEL`, `BestLookupStatus`, `buildRound`, `isCorrect`, `formatShareText`.
+- `app/utils/fietsOfSofa.ts`: `ROUND_SIZE`, `INPUT_LOCK_MS`, `CHOICE_EMOJI`, `CHOICE_LABEL`, `BestLookupStatus`, `buildRound`, `isCorrect`.
 - `app/components/Games/FietsOfSofa/ChoiceButton.vue`: emoji button with hover, focus and pressed feedback.
 - `app/components/Games/FietsOfSofa/PreviousSentence.vue`: feedback panel.
-- `app/components/Games/FietsOfSofa/EndScreen.vue`: finish overlay, copyable result, save and retry states.
+- `app/components/Games/FietsOfSofa/EndScreen.vue`: finish overlay, last-sentence feedback, save and retry states.
 - Tests alongside the components, data, utilities and page.
 
 Modified:
@@ -155,9 +146,8 @@ Modified:
 
 - `buildRound(sentences, size = 10, random = Math.random)`: shuffles a copy with Fisher-Yates and returns the first `size` entries.
 - `isCorrect(sentence, guess)`: compares `sentence.answer` with `guess`.
-- `formatShareText(guesses, score)`: returns the exact three-line share text, ending with `{score}/{guesses.length} correct`.
 - `PreviousSentence.vue` props: `sentence`, `guess`, `correct`, optional `label` (default "Previous sentence") and `live` (default true). Root has `data-testid="previous-sentence"`.
-- `EndScreen.vue` props: score, total, guesses, lastSentence, lastGuess, lastCorrect, isLoggedIn, bestStatus, pastScore, hasPastScore, saved, saving, optional description. Emits `save`, `retryBest`, `tryAgain`.
+- `EndScreen.vue` props: score, total, lastSentence, lastGuess, lastCorrect, isLoggedIn, bestStatus, pastScore, hasPastScore, saved, saving. Emits `save`, `retryBest`, `tryAgain`.
 - `ChoiceButton.vue` prop `answer`, emits `select`.
 
 ### Styling and hydration
@@ -172,7 +162,6 @@ Modified:
 - Focus remains on the choice after a guess. Focus returns to the first choice after Try again.
 - The persistent live region announces feedback from the first guess onward.
 - Verdicts use icons and words, not colour alone.
-- Copy status uses a polite live region and only announces success after the clipboard write resolves.
 - The end overlay uses dialog semantics and moves focus into the dialog on mount.
 - Mobile-first: choices stay side by side at 360 px, the page has no horizontal scroll, and the overlay scrolls if the viewport is short.
 - Reduced motion is respected.
@@ -180,11 +169,11 @@ Modified:
 ## Testing and verification
 
 - Dataset tests: 20 entries, 10 Fiets and 10 Sofa, fields populated, every sentence addresses Daan, no Tom, unique text, no em or en dashes.
-- Helper tests: buildRound length, uniqueness, subset, no mutation, deterministic RNG, no forced 5/5 split; isCorrect; exact share text without streak.
-- Component tests: ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, copy success and reset, copy failure and unavailable clipboard, Save visibility including the saving state, lookup loading, error, Retry and ready states.
+- Helper tests: buildRound length, uniqueness, subset, no mutation, deterministic RNG, no forced 5/5 split; isCorrect; choice emojis.
+- Component tests: ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, absence of trail, description and copy controls, single Try again button when logged out, Save visibility including the saving state, lookup loading, error, Retry and ready states.
 - Page tests: hydration reuses server-seeded round; logged-out full round with delayed Previous sentence panel and 10th feedback in the overlay; input lock; focus return and reset on Try again; single POST on double-click Save with pending save ignored after Try again; logged-in loading to ready update of an existing row; lookup failure to Retry to new row creation.
-- Verified: `npm test` (17 files, 60 tests) and `npm run build` pass.
-- Manual browser checks: 375 px mobile layout and overflow, bubble and choice layout, hover glow and wiggle, keyboard focus and Enter, rapid double click lock, reduced-motion behavior, end overlay fit, last-sentence feedback, copy button and clipboard contents, no hydration console errors.
+- Verified: `npm test` and `npm run build` pass.
+- Manual browser checks: 375 px mobile layout and overflow, bubble and choice layout, hover glow and wiggle, keyboard focus and Enter, rapid double click lock, reduced-motion behavior, end overlay fit, last-sentence feedback, no hydration console errors.
 - Manual logged-in saving and production seeding were not possible in this local environment. They are covered by integration tests and left to the owner.
 
 ## Handoff and owner review

@@ -1,4 +1,3 @@
-import { flushPromises } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -12,24 +11,9 @@ const stubs = {
   },
   NuxtLink: { template: "<a><slot /></a>" },
 };
-const guesses = [
-  "fiets",
-  "fiets",
-  "sofa",
-  "fiets",
-  "sofa",
-  "fiets",
-  "fiets",
-  "sofa",
-  "fiets",
-  "fiets",
-];
-const trail = "🚲🚲🛋️🚲🛋️🚲🚲🛋️🚲🚲";
-const shareText = `Fiets of Sofa\n${trail}\n9/10 correct`;
 const baseProps = {
   score: 9,
   total: 10,
-  guesses,
   lastSentence: {
     dutchSentence: "Hoi Daan, prima fietsweer vandaag, hè?",
     translation: "Hi Daan, perfect cycling weather today, isn't it?",
@@ -44,7 +28,6 @@ const baseProps = {
   hasPastScore: false,
   saved: false,
   saving: false,
-  description: "Play Fiets of Sofa: help Daan decide.",
 };
 
 function mountEndScreen(props = {}, options = {}) {
@@ -65,7 +48,7 @@ afterEach(() => {
 });
 
 describe("EndScreen", () => {
-  it("renders a logged-out dialog with last-sentence feedback, no Save, and emits tryAgain", async () => {
+  it("renders a simple logged-out dialog with last-sentence feedback and only Try again", async () => {
     const wrapper = await mountEndScreen({}, { attachTo: document.body });
     await nextTick();
 
@@ -79,8 +62,12 @@ describe("EndScreen", () => {
 
     expect(dialog.text()).toContain("Gefeliciteerd");
     expect(dialog.text()).toContain("You got 9 out of 10 right.");
-    expect(dialog.text()).toContain(trail);
+    expect(dialog.text()).not.toContain("Play Fiets of Sofa");
+    expect(dialog.text()).not.toContain("🚲🚲");
     expect(dialog.text().toLowerCase()).not.toContain("streak");
+    expect(dialog.find('[data-testid="result-trail"]').exists()).toBe(false);
+    expect(dialog.text()).not.toContain("Copy result");
+    expect(dialog.find('[role="status"]').exists()).toBe(false);
 
     const lastSentence = wrapper.get('[data-testid="previous-sentence"]');
     expect(lastSentence.text()).toContain("Last sentence");
@@ -88,55 +75,15 @@ describe("EndScreen", () => {
     expect(lastSentence.text()).toContain(baseProps.lastSentence.explanation);
     expect(lastSentence.find("[aria-live]").exists()).toBe(false);
 
-    expect(button(wrapper, "Save")).toBeUndefined();
     expect(dialog.text()).toContain("Log in");
     expect(dialog.text()).toContain("to save your score!");
+    expect(dialog.findAll("button").map((b) => b.text().trim())).toEqual([
+      "Try again",
+    ]);
 
     await button(wrapper, "Try again").trigger("click");
     expect(wrapper.emitted("tryAgain")).toEqual([[]]);
     wrapper.unmount();
-  });
-
-  it("copies the exact share text and resets the copied status after two seconds", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal("navigator", { clipboard: { writeText } });
-    const wrapper = await mountEndScreen();
-    vi.useFakeTimers();
-
-    await button(wrapper, "Copy result").trigger("click");
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText).toHaveBeenCalledWith(shareText);
-    expect(wrapper.text()).toContain("Copied!");
-    expect(wrapper.text()).toContain("Result copied");
-
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(wrapper.text()).not.toContain("Result copied");
-    expect(button(wrapper, "Copy result")).toBeTruthy();
-  });
-
-  it("does not claim success when copying fails or the clipboard is unavailable", async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
-    vi.stubGlobal("navigator", { clipboard: { writeText } });
-    let wrapper = await mountEndScreen();
-
-    await button(wrapper, "Copy result").trigger("click");
-    await flushPromises();
-
-    expect(wrapper.text()).not.toContain("Copied!");
-    expect(wrapper.text()).toContain("Couldn't copy result. Select the result above instead.");
-    expect(wrapper.text()).toContain(trail);
-    wrapper.unmount();
-
-    vi.stubGlobal("navigator", {});
-    wrapper = await mountEndScreen();
-    await button(wrapper, "Copy result").trigger("click");
-    await flushPromises();
-
-    expect(wrapper.text()).not.toContain("Copied!");
-    expect(wrapper.text()).toContain("Couldn't copy result. Select the result above instead.");
-    expect(wrapper.text()).toContain(trail);
   });
 
   it("shows Save only when the score beats the previous best, is positive and not saved", async () => {
@@ -156,7 +103,9 @@ describe("EndScreen", () => {
     wrapper.unmount();
 
     wrapper = await mountEndScreen({ ...loggedInReady, saving: true });
-    const saving = wrapper.findAll("button").find((b) => b.text().includes("Saving"));
+    const saving = wrapper
+      .findAll("button")
+      .find((b) => b.text().includes("Saving"));
     expect(saving).toBeTruthy();
     expect(saving.attributes("disabled")).toBeDefined();
     await saving.trigger("click");

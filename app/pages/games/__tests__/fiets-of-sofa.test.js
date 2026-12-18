@@ -8,7 +8,7 @@ import { REQUEST_STATUS } from "~/enums/serverRequests";
 import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import { fietsOfSofaSentences } from "~/data/fietsOfSofa";
-import { CHOICE_EMOJI, INPUT_LOCK_MS } from "~/utils/fietsOfSofa";
+import { INPUT_LOCK_MS } from "~/utils/fietsOfSofa";
 
 const UIButtonStub = {
   props: ["disabled"],
@@ -143,7 +143,6 @@ describe("Fiets of Sofa page", () => {
     expect(wrapper.text()).not.toMatch(/[—–]/);
 
     vi.useFakeTimers();
-    const expectedGuesses = [];
     let lastSentence;
     let lastWasCorrect = false;
 
@@ -158,7 +157,6 @@ describe("Fiets of Sofa page", () => {
         : sentence.answer === "fiets"
           ? "sofa"
           : "fiets";
-      expectedGuesses.push(guess);
 
       await choose(wrapper, guess);
 
@@ -175,11 +173,15 @@ describe("Fiets of Sofa page", () => {
       }
     }
 
-    const trail = expectedGuesses.map((g) => CHOICE_EMOJI[g]).join("");
     const dialog = wrapper.get('[role="dialog"]');
     expect(dialog.text()).toContain("Gefeliciteerd");
     expect(dialog.text()).toContain("You got 9 out of 10 right.");
-    expect(dialog.text()).toContain(trail);
+    expect(dialog.text()).not.toContain("Play Fiets of Sofa");
+    expect(dialog.find('[data-testid="result-trail"]').exists()).toBe(false);
+    expect(dialog.text()).not.toContain("Copy result");
+    expect(dialog.findAll("button").map((b) => b.text().trim())).toEqual([
+      "Try again",
+    ]);
     expect(dialog.text().toLowerCase()).not.toContain("streak");
     expect(dialog.text()).not.toMatch(/[—–]/);
 

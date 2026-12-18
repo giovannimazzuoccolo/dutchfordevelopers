@@ -34,11 +34,3 @@ export function isCorrect(
 ): boolean {
   return sentence.answer === guess;
 }
-
-export function formatShareText(
-  guesses: FietsOfSofaAnswer[],
-  score: number,
-): string {
-  const trail = guesses.map((guess) => CHOICE_EMOJI[guess]).join("");
-  return `Fiets of Sofa\n${trail}\n${score}/${guesses.length} correct`;
-}

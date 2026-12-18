@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fietsOfSofaSentences } from "~/data/fietsOfSofa";
-import {
-  CHOICE_EMOJI,
-  buildRound,
-  formatShareText,
-  isCorrect,
-} from "../fietsOfSofa";
+import { CHOICE_EMOJI, buildRound, isCorrect } from "../fietsOfSofa";
 
 function seeded(seed: number) {
   return () => {
@@ -45,10 +40,7 @@ describe("Fiets of Sofa helpers", () => {
     expect(isCorrect(fiets, "sofa")).toBe(false);
   });
 
-  it("formats the exact share text without a streak", () => {
+  it("uses the bike and sofa emojis for each answer", () => {
     expect(CHOICE_EMOJI).toEqual({ fiets: "🚲", sofa: "🛋️" });
-    expect(formatShareText(["fiets", "fiets", "sofa"], 2)).toBe(
-      "Fiets of Sofa\n🚲🚲🛋️\n2/3 correct",
-    );
   });
 });
