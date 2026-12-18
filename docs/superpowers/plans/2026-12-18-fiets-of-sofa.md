@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Post-implementation note:** Owner feedback after execution changed the UI and copy (no streak, no Previous sentence placeholder, WhatsApp-style sentence bubble, no em dashes) and code review added save guards, focus return and live-region handling. See `docs/superpowers/specs/2026-12-18-fiets-of-sofa-design.md` for the current behavior. This plan is kept as the execution record.
+
 **Goal:** Add the `/games/fiets-of-sofa` mini-game: Daan's Dutch weather small talk, two big 🚲/🛋️ choices, a "Previous sentence" feedback panel, a copyable 10-sentence round result, and persisted best score for logged-in players.
 
 **Architecture:** A thin Nuxt page owns round state and best-score orchestration. Typed sentence data and pure round/streak/share-text helpers live in `app/data` and `app/utils`. Three focused components (`ChoiceButton`, `PreviousSentence`, `EndScreen`) handle presentation. Existing games and shared score APIs are not changed.
@@ -26,11 +28,11 @@
 
 ## Review Focus
 
-- Rapid double activation (double-click/double-tap) must not answer the next sentence — pin with the page input-lock test in Task 4.
-- A failed best-score lookup must not offer Save (and must not be mistaken for "no previous score"), and Retry must recover — pin with the page lookup failure/Retry test and EndScreen state tests in Tasks 3–4.
-- The 10th sentence's feedback must be visible in the end overlay, and Try again must clear all stale round/feedback/lookup state — pin with the page full-round + Try again tests in Task 4.
-- Clipboard rejection/unavailability must not show "Copied!" and the result must remain visible — pin with the EndScreen copy failure test in Task 3.
-- The end overlay must expose dialog semantics and move focus into the dialog, and choice buttons must have meaningful accessible names — pin with component tests in Tasks 2–3.
+- Rapid double activation (double-click/double-tap) must not answer the next sentence, pin with the page input-lock test in Task 4.
+- A failed best-score lookup must not offer Save (and must not be mistaken for "no previous score"), and Retry must recover, pin with the page lookup failure/Retry test and EndScreen state tests in Tasks 3-4.
+- The 10th sentence's feedback must be visible in the end overlay, and Try again must clear all stale round/feedback/lookup state, pin with the page full-round + Try again tests in Task 4.
+- Clipboard rejection/unavailability must not show "Copied!" and the result must remain visible, pin with the EndScreen copy failure test in Task 3.
+- The end overlay must expose dialog semantics and move focus into the dialog, and choice buttons must have meaningful accessible names, pin with component tests in Tasks 2-3.
 
 ---
 
@@ -153,13 +155,13 @@ describe("Fiets of Sofa helpers", () => {
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `npx vitest run app/data/__tests__/fietsOfSofa.test.ts app/utils/__tests__/fietsOfSofa.test.ts`
-Expected: FAIL — modules `../fietsOfSofa` cannot be resolved.
+Expected: FAIL, modules `../fietsOfSofa` cannot be resolved.
 
 - [ ] **Step 3: Implement the dataset and helpers**
 
 `app/data/fietsOfSofa.ts`: export the types and `fietsOfSofaSentences`. Copy the 12 seed sentences from issue #199 with "Tom" replaced by "Daan" (and English names adjusted). Write 8 new sentences (4 Fiets, 4 Sofa) following the spec's dataset rules (all address Daan; conversational neighbour tone; one-line English explanation tied to dry/wet, wind, temperature, ice or similar; natural English translation without emoji). Keep exactly 10 of each answer.
 
-`app/utils/fietsOfSofa.ts`: export the constants, `BestLookupStatus`, and functions from the Interfaces block. `buildRound` copies the input, runs an in-place Fisher–Yates shuffle on the copy using `random()`, then returns `slice(0, size)`. `formatShareText` returns the exact three-line string shown in the test using `guesses.length` as the denominator.
+`app/utils/fietsOfSofa.ts`: export the constants, `BestLookupStatus`, and functions from the Interfaces block. `buildRound` copies the input, runs an in-place Fisher-Yates shuffle on the copy using `random()`, then returns `slice(0, size)`. `formatShareText` returns the exact three-line string shown in the test using `guesses.length` as the denominator.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
@@ -186,7 +188,7 @@ git commit -m "feat(games): add Fiets of Sofa dataset and round logic"
 **Interfaces:**
 - Consumes: `FietsOfSofaAnswer`, `FietsOfSofaSentence`, `CHOICE_EMOJI`, `CHOICE_LABEL` from Task 1.
 - Produces:
-  - `ChoiceButton.vue`: prop `answer: FietsOfSofaAnswer`; emits `select: [answer: FietsOfSofaAnswer]`. Root is a `<button type="button">` with `aria-label="Fiets — cycling weather"` for fiets or `"Sofa — stay inside"` for sofa.
+  - `ChoiceButton.vue`: prop `answer: FietsOfSofaAnswer`; emits `select: [answer: FietsOfSofaAnswer]`. Root is a `<button type="button">` with `aria-label="Fiets, cycling weather"` for fiets or `"Sofa, stay inside"` for sofa.
   - `PreviousSentence.vue`: props `sentence?: FietsOfSofaSentence | null` (default `null`), `guess?: FietsOfSofaAnswer | null` (default `null`), `correct?: boolean` (default `false`), `label?: string` (default `"Previous sentence"`), `live?: boolean` (default `true`). Root `<section data-testid="previous-sentence">`.
 
 - [ ] **Step 1: Write the failing component tests**
@@ -203,7 +205,7 @@ describe("ChoiceButton", () => {
     const button = wrapper.get("button");
     expect(button.text()).toContain("🚲");
     expect(button.text()).toContain("Fiets");
-    expect(button.attributes("aria-label")).toBe("Fiets — cycling weather");
+    expect(button.attributes("aria-label")).toBe("Fiets, cycling weather");
     expect(button.attributes("type")).toBe("button");
     await button.trigger("click");
     expect(wrapper.emitted("select")).toEqual([["fiets"]]);
@@ -213,7 +215,7 @@ describe("ChoiceButton", () => {
     const wrapper = mount(ChoiceButton, { props: { answer: "sofa" } });
     const button = wrapper.get("button");
     expect(button.text()).toContain("🛋️");
-    expect(button.attributes("aria-label")).toBe("Sofa — stay inside");
+    expect(button.attributes("aria-label")).toBe("Sofa, stay inside");
     await button.trigger("click");
     expect(wrapper.emitted("select")).toEqual([["sofa"]]);
   });
@@ -230,7 +232,7 @@ const sentence = {
   dutchSentence: "Hoi Daan, prima fietsweer vandaag, hè?",
   translation: "Hi Daan, perfect cycling weather today, isn't it?",
   answer: "fiets",
-  explanation: "Dry and calm — ideal cycling weather.",
+  explanation: "Dry and calm, ideal cycling weather.",
 };
 const sofaSentence = {
   dutchSentence: "Hè Daan, wat een hondenweer vandaag.",
@@ -288,7 +290,7 @@ describe("PreviousSentence", () => {
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `npx vitest run app/components/Games/FietsOfSofa/__tests__/ChoiceButton.test.js app/components/Games/FietsOfSofa/__tests__/PreviousSentence.test.js`
-Expected: FAIL — components cannot be resolved.
+Expected: FAIL, components cannot be resolved.
 
 - [ ] **Step 3: Implement both components**
 
@@ -348,7 +350,7 @@ const baseProps = {
     dutchSentence: "Hoi Daan, prima fietsweer vandaag, hè?",
     translation: "Hi Daan, perfect cycling weather today, isn't it?",
     answer: "fiets",
-    explanation: "Dry and calm — ideal cycling weather.",
+    explanation: "Dry and calm, ideal cycling weather.",
   },
   lastGuess: "fiets",
   lastCorrect: true,
@@ -376,16 +378,16 @@ afterEach(() => vi.unstubAllGlobals());
 
 Include these tests:
 
-1. **Logged-out dialog and last-sentence feedback** — mount default props; assert `wrapper.get('[role="dialog"]').attributes("aria-modal")` is `"true"`, labelled heading (`aria-labelledby` points to an existing heading id), `tabindex="-1"`, text includes "Gefeliciteerd", "You got 9 out of 10 right.", "Best streak: 5", `trail`, "Last sentence", the last sentence translation and explanation, "Log in" and "to save your score!"; no Save button; no `[aria-live]` inside the last-sentence block; clicking Try again emits `tryAgain`.
-2. **Copy success** — stub `navigator` with `clipboard.writeText` resolved mock; click "Copy result", await `flushPromises`; assert `writeText` called once with exact `shareText`, UI shows "Copied!" and copy status text; use fake timers to verify it resets after 2 seconds (optional but preferred).
-3. **Copy failure** — stub `writeText` rejecting; click "Copy result", await `flushPromises`; expect not "Copied!", no clipboard success status, a failure message is present, and the trail text is still rendered.
-4. **Save visibility and emissions** — for logged-in `bestStatus: "ready"`, `pastScore: 7`, `hasPastScore: true`, `score: 9`: shows "Your best score is 7 out of 10." and Save; clicking Save emits `save`. Re-mount with `pastScore: 9` (score 9) → no Save; with `saved: true` (score 9, past 7) → "Saved!" and no Save; with `hasPastScore: false, pastScore: 0, score: 0` → no Save.
-5. **Best-lookup states and Retry** — logged-in `bestStatus: "loading"` shows "Checking your best score…" and no Save; `bestStatus: "error"` shows "Couldn't check your best score.", a Retry button emitting `retryBest`, and no Save even with score 10 vs past 7; `bestStatus: "ready", hasPastScore: false` shows "No saved score yet." and Save.
+1. **Logged-out dialog and last-sentence feedback**, mount default props; assert `wrapper.get('[role="dialog"]').attributes("aria-modal")` is `"true"`, labelled heading (`aria-labelledby` points to an existing heading id), `tabindex="-1"`, text includes "Gefeliciteerd", "You got 9 out of 10 right.", "Best streak: 5", `trail`, "Last sentence", the last sentence translation and explanation, "Log in" and "to save your score!"; no Save button; no `[aria-live]` inside the last-sentence block; clicking Try again emits `tryAgain`.
+2. **Copy success**, stub `navigator` with `clipboard.writeText` resolved mock; click "Copy result", await `flushPromises`; assert `writeText` called once with exact `shareText`, UI shows "Copied!" and copy status text; use fake timers to verify it resets after 2 seconds (optional but preferred).
+3. **Copy failure**, stub `writeText` rejecting; click "Copy result", await `flushPromises`; expect not "Copied!", no clipboard success status, a failure message is present, and the trail text is still rendered.
+4. **Save visibility and emissions**, for logged-in `bestStatus: "ready"`, `pastScore: 7`, `hasPastScore: true`, `score: 9`: shows "Your best score is 7 out of 10." and Save; clicking Save emits `save`. Re-mount with `pastScore: 9` (score 9) → no Save; with `saved: true` (score 9, past 7) → "Saved!" and no Save; with `hasPastScore: false, pastScore: 0, score: 0` → no Save.
+5. **Best-lookup states and Retry**, logged-in `bestStatus: "loading"` shows "Checking your best score…" and no Save; `bestStatus: "error"` shows "Couldn't check your best score.", a Retry button emitting `retryBest`, and no Save even with score 10 vs past 7; `bestStatus: "ready", hasPastScore: false` shows "No saved score yet." and Save.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `npx vitest run app/components/Games/FietsOfSofa/__tests__/EndScreen.test.js`
-Expected: FAIL — `EndScreen.vue` cannot be resolved.
+Expected: FAIL, `EndScreen.vue` cannot be resolved.
 
 - [ ] **Step 3: Implement `EndScreen.vue`**
 
@@ -393,7 +395,7 @@ Use the overlay layout from the spec (fixed `inset-0 z-50`, dimmed backdrop, scr
 
 Content order: heading; logged-in best-score state or logged-out description + login link; "You got {{ score }} out of {{ total }} right."; "Best streak: {{ bestStreak }}"; `<PreviousSentence :sentence="lastSentence" :guess="lastGuess" :correct="lastCorrect" label="Last sentence" :live="false" />`; result trail (`guesses.map((g) => CHOICE_EMOJI[g]).join("")`); Copy result + Copy status; Save/Saved!/Retry/best status as applicable; Try again. Compute `shareText = computed(() => formatShareText(props.guesses, props.score, props.bestStreak))`.
 
-Copy logic: set `copied = false`, `copyFailed = false`; require `navigator.clipboard?.writeText`, await it, then set `copied = true` with a 2 s reset timer cleared on unmount; any missing API or rejection sets `copyFailed = true` and leaves `copied` false. Render an `aria-live="polite"` status element for "Result copied" / "Couldn't copy result — select the result above instead." Use `UIButton` for Copy result, Save, Try again; use a small underlined native button for Retry.
+Copy logic: set `copied = false`, `copyFailed = false`; require `navigator.clipboard?.writeText`, await it, then set `copied = true` with a 2 s reset timer cleared on unmount; any missing API or rejection sets `copyFailed = true` and leaves `copied` false. Render an `aria-live="polite"` status element for "Result copied" / "Couldn't copy result, select the result above instead." Use `UIButton` for Copy result, Save, Try again; use a small underlined native button for Retry.
 
 Save visibility: `isLoggedIn && bestStatus === "ready" && !saved && score > 0 && score > pastScore`. Logged-in status copy:
 - `loading`: "Checking your best score…"
@@ -432,7 +434,7 @@ git commit -m "feat(games): add Fiets of Sofa end screen"
 Stubs: `SharedContainer`, `UITitle`, `UIAccordion`, `NuxtLink`, and `UIButton` (emits click, renders slot). Use `createPinia`/`setActivePinia`, `useUsers`, `mountSuspended`, and `vi.stubGlobal("$fetch", fetchMock)` (see `detective.test.js`). Helper functions:
 
 ```js
-const choiceNames = { fiets: "Fiets — cycling weather", sofa: "Sofa — stay inside" };
+const choiceNames = { fiets: "Fiets, cycling weather", sofa: "Sofa, stay inside" };
 
 async function mountPage({ loggedIn = false, fetchImpl } = {}) {
   const pinia = createPinia();
@@ -467,15 +469,15 @@ Use Vitest fake timers after mount (`vi.useFakeTimers()` + `vi.advanceTimersByTi
 
 Required tests:
 
-1. **Logged-out full round with 10th feedback in the end screen** — mount logged-out with a `$fetch` mock that throws if called. Expect initial `Sentence: 1 / 10`, `Score: 0 · Streak: 0`, current sentence card, and the Previous sentence placeholder. Enable fake timers. For 10 rounds, read `sentenceOnScreen(wrapper)`, choose wrong on round index 4 and correct on the other 9; after rounds 0–8 assert the Previous sentence panel shows that sentence's translation, explanation, and "Correct" / "Not quite". After round 9 assert a dialog with "Gefeliciteerd", "You got 9 out of 10 right.", "Best streak: 5", the expected 10-emoji trail, "Last sentence" with the 10th sentence's translation, explanation and verdict, "Log in" + "to save your score!", and no Save button. Expect `fetchMock` not called.
-2. **Input lock and Try again reset** — mount logged-out, enable fake timers. Choose the first sentence's correct answer without advancing the lock; immediately choose again (`advanceLock = false`) on the new sentence; expect still `Sentence: 2 / 10`, `Score: 1`, and Previous sentence still showing the first sentence's translation (the second click was ignored). Advance timers past `INPUT_LOCK_MS + 5`, choose the new current sentence's correct answer, expect `Sentence: 3 / 10` and `Score: 2`. Finish all 10 rounds, click Try again; expect no dialog, `Sentence: 1 / 10`, `Score: 0 · Streak: 0`, and the Previous sentence placeholder again.
-3. **Logged-in loading → ready → update existing row** — logged-in mount; `$fetch` handles `/api/auth/session` → `{ user: { id: "u1" } }`, POST `/api/scores` → `{ success: true }`, and GET `/api/scores?...` with a deferred promise. Play all 10 correctly. The dialog opens immediately showing "Checking your best score…" and no Save. Resolve the GET with `{ success: true, data: [{ id: "score-1", score: "4" }] }`, flush via `vi.advanceTimersByTimeAsync(0)`; expect "Your best score is 4 out of 10." and Save. Click Save, flush; assert POST body equals `{ gameRoute: "games/fiets-of-sofa", score: 10, id: "score-1" }`, "Saved!" appears and Save disappears.
-4. **Logged-in lookup failure → Retry → create new row** — logged-in mount; first GET `/api/scores?...` rejects; POST resolves success. Finish a 10/10 round; expect "Couldn't check your best score.", Retry, and no Save (even though score is 10). Change the mock so the next GET resolves `{ success: true, data: [] }`; click Retry, flush; expect "No saved score yet." and Save. Click Save, flush; assert POST body equals `{ gameRoute: "games/fiets-of-sofa", score: 10 }` (no `id`).
+1. **Logged-out full round with 10th feedback in the end screen**, mount logged-out with a `$fetch` mock that throws if called. Expect initial `Sentence: 1 / 10`, `Score: 0 · Streak: 0`, current sentence card, and the Previous sentence placeholder. Enable fake timers. For 10 rounds, read `sentenceOnScreen(wrapper)`, choose wrong on round index 4 and correct on the other 9; after rounds 0-8 assert the Previous sentence panel shows that sentence's translation, explanation, and "Correct" / "Not quite". After round 9 assert a dialog with "Gefeliciteerd", "You got 9 out of 10 right.", "Best streak: 5", the expected 10-emoji trail, "Last sentence" with the 10th sentence's translation, explanation and verdict, "Log in" + "to save your score!", and no Save button. Expect `fetchMock` not called.
+2. **Input lock and Try again reset**, mount logged-out, enable fake timers. Choose the first sentence's correct answer without advancing the lock; immediately choose again (`advanceLock = false`) on the new sentence; expect still `Sentence: 2 / 10`, `Score: 1`, and Previous sentence still showing the first sentence's translation (the second click was ignored). Advance timers past `INPUT_LOCK_MS + 5`, choose the new current sentence's correct answer, expect `Sentence: 3 / 10` and `Score: 2`. Finish all 10 rounds, click Try again; expect no dialog, `Sentence: 1 / 10`, `Score: 0 · Streak: 0`, and the Previous sentence placeholder again.
+3. **Logged-in loading → ready → update existing row**, logged-in mount; `$fetch` handles `/api/auth/session` → `{ user: { id: "u1" } }`, POST `/api/scores` → `{ success: true }`, and GET `/api/scores?...` with a deferred promise. Play all 10 correctly. The dialog opens immediately showing "Checking your best score…" and no Save. Resolve the GET with `{ success: true, data: [{ id: "score-1", score: "4" }] }`, flush via `vi.advanceTimersByTimeAsync(0)`; expect "Your best score is 4 out of 10." and Save. Click Save, flush; assert POST body equals `{ gameRoute: "games/fiets-of-sofa", score: 10, id: "score-1" }`, "Saved!" appears and Save disappears.
+4. **Logged-in lookup failure → Retry → create new row**, logged-in mount; first GET `/api/scores?...` rejects; POST resolves success. Finish a 10/10 round; expect "Couldn't check your best score.", Retry, and no Save (even though score is 10). Change the mock so the next GET resolves `{ success: true, data: [] }`; click Retry, flush; expect "No saved score yet." and Save. Click Save, flush; assert POST body equals `{ gameRoute: "games/fiets-of-sofa", score: 10 }` (no `id`).
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `npx vitest run app/pages/games/__tests__/fiets-of-sofa.test.js`
-Expected: FAIL — page cannot be resolved.
+Expected: FAIL, page cannot be resolved.
 
 - [ ] **Step 3: Implement the page and SEO description**
 
@@ -483,7 +485,7 @@ Add to `app/utils/seo.ts`:
 
 ```ts
 "fiets-of-sofa":
-  "Play Fiets of Sofa: read Daan's Dutch weather small talk and decide whether it's cycling weather or sofa weather — a free game for Dutch learners.",
+  "Play Fiets of Sofa: read Daan's Dutch weather small talk and decide whether it's cycling weather or sofa weather, a free game for Dutch learners.",
 ```
 
 Implement `app/pages/games/fiets-of-sofa.vue`:
@@ -540,7 +542,7 @@ Add to `cases` in `prisma/__tests__/games-meta.test.ts`:
 },
 ```
 
-Add `"fiets-of-sofa": "fa6-solid:bicycle"` to `iconDefaults` in both seed scripts. Add `- **Fiets of Sofa**: Weather small talk — decide whether it is cycling weather or sofa weather.` to the README Game Modules list.
+Add `"fiets-of-sofa": "fa6-solid:bicycle"` to `iconDefaults` in both seed scripts. Add `- **Fiets of Sofa**: Weather small talk, decide whether it is cycling weather or sofa weather.` to the README Game Modules list.
 
 - [ ] **Step 2: Run the metadata test, full suite and build**
 
@@ -558,7 +560,7 @@ Expected: build succeeds with no errors.
 Run the app (`npm run dev`) and check `/games/fiets-of-sofa`:
 
 - Mobile viewport (~375×812): start screen, choose once and verify the next sentence + "Previous sentence" panel, finish a round and check the overlay fits/scrolls; nothing overflows horizontally; two choices are side by side.
-- Desktop viewport: hover each emoji — glow + small animation; tab to each button — visible focus ring and same glow; press Enter/Space — guess registers; rapid click does not skip.
+- Desktop viewport: hover each emoji, glow + small animation; tab to each button, visible focus ring and same glow; press Enter/Space, guess registers; rapid click does not skip.
 - Reduced motion emulation: no wiggle/lift transforms, glow/focus remain.
 - Save start, feedback and end screenshots for the PR (store them in the OS temp directory, not the repo).
 - If the local auth/database environment allows, verify logged-in Save, Try again, and the dashboard "Best score N"; otherwise note that this manual check needs the owner's environment and rely on the integration tests, calling it out in the PR.
