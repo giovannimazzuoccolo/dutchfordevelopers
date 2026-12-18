@@ -12,7 +12,7 @@
                 <p v-else class="text-white text-center px-4">
                     <span v-if="description">{{ description }}<br /></span>
                     <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
-                    to save your best score!
+                    to save your score!
                 </p>
                 <div class="flex gap-4">
                     <p v-if="saved" class="text-white py-2 px-4">Saved!</p>

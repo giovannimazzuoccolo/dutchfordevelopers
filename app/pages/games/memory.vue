@@ -13,8 +13,12 @@
                 </h2>
                 <p class="text-white">
                     You completed the game in
-                    {{ secondsToTime() }} seconds, previous best score was
-                    {{ pastScore }} seconds
+                    {{ secondsToTime() }} seconds<template v-if="isLogged()">, previous best score was
+                    {{ pastScore }} seconds</template>
+                </p>
+                <p v-if="!isLogged()" class="text-white text-center px-4">
+                    <NuxtLink to="/login" class="underline text-main-orange">Log in</NuxtLink>
+                    to save your score!
                 </p>
                 <div class="flex gap-4">
                     <p v-if="isSaved" class="text-white py-2 px-4">Saved!</p>

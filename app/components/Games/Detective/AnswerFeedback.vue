@@ -1,30 +1,44 @@
 <template>
-  <div class="flex justify-center flex-col gap-6 items-center">
-    <div v-if="firstAnswer === 1" class="text-green-400">Correct!</div>
-    <div v-if="firstAnswer === 0" class="text-red-400">Not correct!</div>
-    <div v-if="firstAnswer !== -1">
-      <GamesDetectiveAutoreveal :delay="2">
-        <div class="flex justify-center gap-6 flex-col items-center">
-          <p>
-            {{ answers.nl }} <br/>
-            <small v-if="disableTranslation">{{ answers.en }}</small>
-          </p>
-          <UIButton @click="$emit('continue', true)">Continue</UIButton>
-        </div>
-      </GamesDetectiveAutoreveal>
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div v-if="firstAnswer !== -1" class="ml-[52px] max-w-md">
+      <p class="text-sm leading-relaxed">{{ explanation?.nl }}</p>
+      <p
+        v-if="disableTranslation"
+        class="mt-1 text-xs italic leading-relaxed text-gray-500 dark:text-gray-400"
+      >
+        {{ explanation?.en }}
+      </p>
     </div>
+    <SpeechBubble
+      v-if="firstAnswer !== -1"
+      :key="answers.nl"
+      :emoji="answerParts.emoji"
+      :text="answerParts.text"
+      :translation="disableTranslation ? answers.en : undefined"
+      tone="speaker"
+      typing-ms="750"
+      @ready="replyReady = true"
+    />
   </div>
 </template>
 <script setup lang="ts">
+import SpeechBubble from "./SpeechBubble.vue";
 
 interface Answers {
   en: string
   nl: string
 }
 
+const emit = defineEmits<{
+  continue: [payload: boolean];
+}>();
 
-defineProps({
+const props = defineProps({
   firstAnswer: Number,
+  explanation: {
+    type: Object as () => { nl: string; en: string },
+    required: false,
+  },
   answers: {
     required: true,
     type: Object as () => Answers
@@ -33,5 +47,30 @@ defineProps({
   disableTranslation: Boolean
 });
 
+function splitEmoji(value?: string) {
+  const parts = (value ?? "").trim().split(/\s+/).filter(Boolean);
+  return { emoji: parts[0] ?? "💬", text: parts.slice(1).join(" ") };
+}
 
+const answerParts = computed(() => splitEmoji(props.answers.nl));
+const replyReady = ref(false);
+
+watch(
+  () => props.firstAnswer,
+  (value) => {
+    if (value === -1) replyReady.value = false;
+  }
+);
+
+// Continue automatically shortly after the reply finishes typing, giving
+// the learner a moment to read the reply and explanation first.
+let autoContinueTimer: ReturnType<typeof setTimeout> | undefined;
+watch(replyReady, (ready) => {
+  if (!ready) return;
+  autoContinueTimer = setTimeout(() => emit("continue", true), 1200);
+});
+
+onUnmounted(() => {
+  if (autoContinueTimer) clearTimeout(autoContinueTimer);
+});
 </script>

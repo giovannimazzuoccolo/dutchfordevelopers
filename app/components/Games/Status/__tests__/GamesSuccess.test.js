@@ -61,6 +61,8 @@ describe("GamesSuccess", () => {
     const wrapper = await mountSuccess({ loggedIn: false });
     expect(wrapper.text()).toContain("Play De or (b)het, guess the article!");
     expect(wrapper.text()).toContain("Log in");
+    expect(wrapper.text()).toContain("to save your score!");
+    expect(wrapper.text()).not.toContain("best score");
     expect(wrapper.text()).not.toContain("You guessed");
   });
 });
