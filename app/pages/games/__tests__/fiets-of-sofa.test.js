@@ -4,6 +4,8 @@ import { useNuxtApp } from "#app";
 import { createPinia, setActivePinia } from "pinia";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import FietsOfSofaPage from "~/pages/games/fiets-of-sofa.vue";
+import { REQUEST_STATUS } from "~/enums/serverRequests";
+import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import { fietsOfSofaSentences } from "~/data/fietsOfSofa";
 import { CHOICE_EMOJI, INPUT_LOCK_MS } from "~/utils/fietsOfSofa";
@@ -27,21 +29,33 @@ const choiceNames = {
   sofa: "Sofa: stay inside",
 };
 
-async function mountPage({ loggedIn = false, fetchImpl, attachTo } = {}) {
+async function mountPage({
+  loggedIn = false,
+  attachTo,
+  getBestScore,
+  saveScore,
+} = {}) {
   const pinia = createPinia();
   setActivePinia(pinia);
   useUsers().userInfo = loggedIn ? { user: { id: "u1" } } : null;
-  const fetchMock =
-    fetchImpl ??
-    vi.fn(async () => {
-      throw new Error("unexpected fetch");
-    });
-  vi.stubGlobal("$fetch", fetchMock);
+  const scores = useScores();
+  scores.getScoreByGameAndCurrentUser = vi.fn(
+    getBestScore ??
+      (async () => {
+        throw new Error("unexpected getScoreByGameAndCurrentUser");
+      }),
+  );
+  scores.saveScore = vi.fn(
+    saveScore ??
+      (async () => {
+        throw new Error("unexpected saveScore");
+      }),
+  );
   const wrapper = await mountSuspended(FietsOfSofaPage, {
     ...(attachTo ? { attachTo } : {}),
     global: { plugins: [pinia], stubs },
   });
-  return { wrapper, fetchMock };
+  return { wrapper, scores };
 }
 
 function sentenceOnScreen(wrapper) {
@@ -62,9 +76,15 @@ function findButton(wrapper, text) {
   return wrapper.findAll("button").find((b) => b.text().trim() === text);
 }
 
+async function playAllCorrect(wrapper) {
+  for (let i = 0; i < 10; i++) {
+    const sentence = sentenceOnScreen(wrapper);
+    await choose(wrapper, sentence.answer);
+  }
+}
+
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
 });
 
 describe("Fiets of Sofa page", () => {
@@ -84,12 +104,6 @@ describe("Fiets of Sofa page", () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     useUsers().userInfo = null;
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => {
-        throw new Error("unexpected fetch");
-      }),
-    );
 
     const wrapper = await mountSuspended(SeededPage, {
       global: { plugins: [pinia], stubs },
@@ -109,17 +123,23 @@ describe("Fiets of Sofa page", () => {
   });
 
   it("plays a logged-out full round and shows the 10th feedback in the end screen", async () => {
-    const { wrapper, fetchMock } = await mountPage();
+    const { wrapper, scores } = await mountPage();
 
     expect(wrapper.text()).toContain("Sentence: 1 / 10");
     expect(wrapper.text()).toContain("Score: 0");
     expect(wrapper.text().toLowerCase()).not.toContain("streak");
-    expect(wrapper.get('[data-testid="sentence-card"]').text()).not.toContain("👋");
+    expect(wrapper.get('[data-testid="sentence-card"]').text()).not.toContain(
+      "👋",
+    );
     expect(sentenceOnScreen(wrapper)).toBeTruthy();
-    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(
+      false,
+    );
     const liveRegion = wrapper.get('[data-testid="answer-live-region"]');
     expect(liveRegion.attributes("aria-live")).toBe("polite");
-    expect(liveRegion.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    expect(
+      liveRegion.find('[data-testid="previous-sentence"]').exists(),
+    ).toBe(false);
     expect(wrapper.text()).not.toMatch(/[—–]/);
 
     vi.useFakeTimers();
@@ -168,12 +188,15 @@ describe("Fiets of Sofa page", () => {
     expect(lastFeedback.text()).toContain(lastSentence.translation);
     expect(lastFeedback.text()).toContain(lastSentence.explanation);
     expect(lastFeedback.text()).toContain(lastWasCorrect ? "✓" : "✗");
-    expect(lastFeedback.text()).toContain(lastWasCorrect ? "Correct" : "Not quite");
+    expect(lastFeedback.text()).toContain(
+      lastWasCorrect ? "Correct" : "Not quite",
+    );
 
     expect(dialog.text()).toContain("Log in");
     expect(dialog.text()).toContain("to save your score!");
     expect(findButton(wrapper, "Save")).toBeUndefined();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(scores.getScoreByGameAndCurrentUser).not.toHaveBeenCalled();
+    expect(scores.saveScore).not.toHaveBeenCalled();
   });
 
   it("ignores a rapid second choice during the input lock, returns focus on Try again and resets", async () => {
@@ -212,7 +235,9 @@ describe("Fiets of Sofa page", () => {
     expect(wrapper.text()).toContain("Sentence: 1 / 10");
     expect(wrapper.text()).toContain("Score: 0");
     expect(wrapper.text().toLowerCase()).not.toContain("streak");
-    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(
+      false,
+    );
     expect(document.activeElement?.getAttribute("aria-label")).toBe(
       choiceNames.fiets,
     );
@@ -224,33 +249,27 @@ describe("Fiets of Sofa page", () => {
     const postDeferred = new Promise((resolve) => {
       resolvePost = resolve;
     });
-    let postCount = 0;
-    const fetchMock = vi.fn(async (url, options) => {
-      if (url === "/api/auth/session") return { user: { id: "u1" } };
-      if (String(url).startsWith("/api/scores?")) {
-        return { success: true, data: [{ id: "score-1", score: "3" }] };
-      }
-      if (url === "/api/scores" && options?.method === "POST") {
-        postCount += 1;
-        return postDeferred;
-      }
-      throw new Error(`unexpected fetch: ${url}`);
+    let scoresStore;
+    const getBestScore = vi.fn(async () => {
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
+      return [{ id: "score-1", score: "3" }];
+    });
+    const saveScore = vi.fn(async () => {
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      await postDeferred;
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
     });
 
-    const { wrapper } = await mountPage({
+    const { wrapper, scores } = await mountPage({
       loggedIn: true,
-      fetchImpl: fetchMock,
+      getBestScore,
+      saveScore,
     });
+    scoresStore = scores;
     vi.useFakeTimers();
 
-    const playAllCorrect = async () => {
-      for (let i = 0; i < 10; i++) {
-        const sentence = sentenceOnScreen(wrapper);
-        await choose(wrapper, sentence.answer);
-      }
-    };
-
-    await playAllCorrect();
+    await playAllCorrect(wrapper);
     expect(wrapper.get('[role="dialog"]').text()).toContain(
       "Your best score is 3 out of 10.",
     );
@@ -260,7 +279,7 @@ describe("Fiets of Sofa page", () => {
     await save.trigger("click");
     await save.trigger("click");
     await vi.advanceTimersByTimeAsync(0);
-    expect(postCount).toBe(1);
+    expect(saveScore).toHaveBeenCalledTimes(1);
     const saving = wrapper
       .findAll("button")
       .find((b) => b.text().includes("Saving"));
@@ -272,12 +291,12 @@ describe("Fiets of Sofa page", () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("Sentence: 1 / 10");
 
-    resolvePost({ success: true });
+    resolvePost();
     await vi.advanceTimersByTimeAsync(0);
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("Score: 0");
 
-    await playAllCorrect();
+    await playAllCorrect(wrapper);
     const dialog = wrapper.get('[role="dialog"]');
     expect(dialog.text()).toContain("You got 10 out of 10 right.");
     expect(dialog.text()).not.toContain("Saved!");
@@ -285,7 +304,7 @@ describe("Fiets of Sofa page", () => {
     expect(secondSave).toBeTruthy();
     await secondSave.trigger("click");
     await vi.advanceTimersByTimeAsync(0);
-    expect(postCount).toBe(2);
+    expect(saveScore).toHaveBeenCalledTimes(2);
     expect(wrapper.get('[role="dialog"]').text()).toContain("Saved!");
   });
 
@@ -294,34 +313,33 @@ describe("Fiets of Sofa page", () => {
     const scoresDeferred = new Promise((resolve) => {
       resolveScores = resolve;
     });
-    const fetchMock = vi.fn(async (url, options) => {
-      if (url === "/api/auth/session") return { user: { id: "u1" } };
-      if (String(url).startsWith("/api/scores?")) return scoresDeferred;
-      if (url === "/api/scores" && options?.method === "POST") {
-        return { success: true };
-      }
-      throw new Error(`unexpected fetch: ${url}`);
+    let scoresStore;
+    const getBestScore = vi.fn(async () => {
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      const rows = await scoresDeferred;
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
+      return rows;
+    });
+    const saveScore = vi.fn(async () => {
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
     });
 
-    const { wrapper } = await mountPage({
+    const { wrapper, scores } = await mountPage({
       loggedIn: true,
-      fetchImpl: fetchMock,
+      getBestScore,
+      saveScore,
     });
+    scoresStore = scores;
     vi.useFakeTimers();
 
-    for (let i = 0; i < 10; i++) {
-      const sentence = sentenceOnScreen(wrapper);
-      await choose(wrapper, sentence.answer);
-    }
+    await playAllCorrect(wrapper);
 
     let dialog = wrapper.get('[role="dialog"]');
     expect(dialog.text()).toContain("Checking your best score…");
     expect(findButton(wrapper, "Save")).toBeUndefined();
 
-    resolveScores({
-      success: true,
-      data: [{ id: "score-1", score: "4" }],
-    });
+    resolveScores([{ id: "score-1", score: "4" }]);
     await vi.advanceTimersByTimeAsync(0);
 
     dialog = wrapper.get('[role="dialog"]');
@@ -332,43 +350,42 @@ describe("Fiets of Sofa page", () => {
     await save.trigger("click");
     await vi.advanceTimersByTimeAsync(0);
 
-    const postCall = fetchMock.mock.calls.find(
-      ([url, options]) => url === "/api/scores" && options?.method === "POST",
+    expect(saveScore).toHaveBeenCalledWith(
+      "games/fiets-of-sofa",
+      10,
+      "score-1",
     );
-    expect(postCall[1].body).toEqual({
-      gameRoute: "games/fiets-of-sofa",
-      score: 10,
-      id: "score-1",
-    });
     expect(wrapper.get('[role="dialog"]').text()).toContain("Saved!");
     expect(findButton(wrapper, "Save")).toBeUndefined();
   });
 
   it("hides Save when the logged-in best-score lookup fails and creates a row after Retry", async () => {
+    let scoresStore;
     let getAttempts = 0;
-    const fetchMock = vi.fn(async (url, options) => {
-      if (url === "/api/auth/session") return { user: { id: "u1" } };
-      if (String(url).startsWith("/api/scores?")) {
-        getAttempts += 1;
-        if (getAttempts === 1) throw new Error("lookup failed");
-        return { success: true, data: [] };
+    const getBestScore = vi.fn(async () => {
+      getAttempts += 1;
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      if (getAttempts === 1) {
+        scoresStore.request = REQUEST_STATUS.ERROR;
+        return [];
       }
-      if (url === "/api/scores" && options?.method === "POST") {
-        return { success: true };
-      }
-      throw new Error(`unexpected fetch: ${url}`);
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
+      return [];
+    });
+    const saveScore = vi.fn(async () => {
+      scoresStore.request = REQUEST_STATUS.LOADING;
+      scoresStore.request = REQUEST_STATUS.SUCCESS;
     });
 
-    const { wrapper } = await mountPage({
+    const { wrapper, scores } = await mountPage({
       loggedIn: true,
-      fetchImpl: fetchMock,
+      getBestScore,
+      saveScore,
     });
+    scoresStore = scores;
     vi.useFakeTimers();
 
-    for (let i = 0; i < 10; i++) {
-      const sentence = sentenceOnScreen(wrapper);
-      await choose(wrapper, sentence.answer);
-    }
+    await playAllCorrect(wrapper);
 
     let dialog = wrapper.get('[role="dialog"]');
     expect(dialog.text()).toContain("Couldn't check your best score.");
@@ -387,14 +404,11 @@ describe("Fiets of Sofa page", () => {
     await save.trigger("click");
     await vi.advanceTimersByTimeAsync(0);
 
-    const postCall = fetchMock.mock.calls.find(
-      ([url, options]) => url === "/api/scores" && options?.method === "POST",
+    expect(saveScore).toHaveBeenCalledWith(
+      "games/fiets-of-sofa",
+      10,
+      undefined,
     );
-    expect(postCall[1].body).toEqual({
-      gameRoute: "games/fiets-of-sofa",
-      score: 10,
-    });
-    expect("id" in postCall[1].body).toBe(false);
     expect(wrapper.get('[role="dialog"]').text()).toContain("Saved!");
   });
 });
