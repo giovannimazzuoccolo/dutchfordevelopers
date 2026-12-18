@@ -42,6 +42,7 @@ function buildGamesFromPages() {
     bijvoemojilijk: "reply",
     deofhet: "coins",
     passport: "passport",
+    "fiets-of-sofa": "fa6-solid:bicycle",
   };
 
   const games = files.map((file) => {
