@@ -51,6 +51,15 @@
           :style="{ animationDelay: `${(dot - 1) * 150}ms` }"
         />
       </p>
+      <div
+        v-if="$slots.actions"
+        class="mt-2 flex items-center justify-end"
+        :class="{ invisible: isTyping }"
+        :aria-hidden="isTyping ? 'true' : undefined"
+        :inert="isTyping || undefined"
+      >
+        <slot name="actions" />
+      </div>
       <p
         v-if="!isTyping && translation"
         class="mt-1 text-xs italic leading-relaxed text-gray-500 dark:text-gray-300"

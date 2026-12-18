@@ -45,6 +45,36 @@ function stubReducedMotion(reduced) {
   );
 }
 
+const originalSpeechDescriptor = Object.getOwnPropertyDescriptor(
+  window,
+  "speechSynthesis",
+);
+
+function stubSpeechSynth() {
+  const spoken = [];
+  const synth = {
+    cancel: vi.fn(),
+    speak: vi.fn((utterance) => spoken.push(utterance)),
+    getVoices: vi.fn(() => [{ lang: "en-US" }, { lang: "nl-NL" }]),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  };
+  Object.defineProperty(window, "speechSynthesis", {
+    configurable: true,
+    value: synth,
+  });
+  class FakeUtterance {
+    constructor(text) {
+      this.text = text;
+      this.lang = "";
+      this.voice = null;
+      this.rate = 1;
+    }
+  }
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+  return { synth, spoken };
+}
+
 async function mountPage({
   loggedIn = false,
   attachTo,
@@ -106,6 +136,11 @@ async function playAllCorrect(wrapper) {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  if (originalSpeechDescriptor) {
+    Object.defineProperty(window, "speechSynthesis", originalSpeechDescriptor);
+  } else {
+    delete window.speechSynthesis;
+  }
 });
 
 describe("Fiets of Sofa page", () => {
@@ -194,6 +229,27 @@ describe("Fiets of Sofa page", () => {
       .find((b) => b.attributes("aria-label") === choiceNames[third.answer])
       .trigger("click");
     expect(wrapper.text()).toContain("Sentence: 2 / 10");
+    wrapper.unmount();
+  });
+
+  it("shows the sender emoji prop and reads the sentence aloud in Dutch on audio click", async () => {
+    const { synth, spoken } = stubSpeechSynth();
+    const { wrapper } = await mountPage();
+    const sentence = sentenceOnScreen(wrapper);
+
+    const avatar = wrapper.get('[data-testid="sentence-card"] > .rounded-full');
+    expect(avatar.text()).toBe("👧");
+
+    const audioButton = wrapper.get(
+      'button[aria-label="Listen to the sentence in Dutch"]',
+    );
+    await audioButton.trigger("click");
+
+    expect(synth.cancel).toHaveBeenCalled();
+    expect(synth.speak).toHaveBeenCalledTimes(1);
+    expect(spoken[0].text).toBe(sentence.dutchSentence);
+    expect(spoken[0].lang).toBe("nl-NL");
+    expect(spoken[0].voice?.lang).toBe("nl-NL");
     wrapper.unmount();
   });
 

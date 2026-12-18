@@ -102,6 +102,25 @@ describe("SpeechBubble", () => {
     expect(textEl.classes()).not.toContain("speech-text-in");
   });
 
+  it("renders actions and keeps them inert until the message is revealed", async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(SpeechBubble, {
+      props: { text: sentence, typingMs: TYPING },
+      slots: { actions: '<button class="bubble-action">Play</button>' },
+    });
+
+    const wrapperEl = wrapper.get(".bubble-action").element.parentElement;
+    expect(wrapperEl.classList.contains("invisible")).toBe(true);
+    expect(wrapperEl.hasAttribute("inert")).toBe(true);
+    expect(wrapperEl.getAttribute("aria-hidden")).toBe("true");
+
+    await vi.advanceTimersByTimeAsync(TYPING);
+    expect(wrapperEl.classList.contains("invisible")).toBe(false);
+    expect(wrapperEl.hasAttribute("inert")).toBe(false);
+    expect(wrapperEl.getAttribute("aria-hidden")).toBeNull();
+    expect(wrapper.get(".bubble-action").text()).toBe("Play");
+  });
+
   it("reveals immediately when typingMs is zero", () => {
     const wrapper = mount(SpeechBubble, {
       props: { text: sentence, typingMs: 0 },

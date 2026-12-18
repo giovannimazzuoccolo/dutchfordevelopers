@@ -48,13 +48,26 @@
             :key="currentSentence.dutchSentence"
             class="min-h-28"
             data-testid="sentence-card"
+            emoji="👧"
             :text="currentSentence.dutchSentence"
             :typing-ms="TYPING_MS"
             tone="speaker"
             fit-content
             size="large"
             @ready="sentenceReady = true"
-          />
+          >
+            <template #actions>
+              <button
+                type="button"
+                aria-label="Listen to the sentence in Dutch"
+                title="Listen in Dutch"
+                class="inline-flex size-9 items-center justify-center rounded-full bg-main-orange/15 text-main-orange transition hover:bg-main-orange hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main-orange dark:bg-main-orange/20 dark:text-main-orange-light dark:hover:bg-main-orange dark:hover:text-white"
+                @click="speakCurrentSentence"
+              >
+                <Icon name="fa6-solid:volume-high" class="size-4" />
+              </button>
+            </template>
+          </SpeechBubble>
 
           <div
             ref="choicesGroup"
@@ -89,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import ChoiceButton from "~/components/Games/FietsOfSofa/ChoiceButton.vue";
 import EndScreen from "~/components/Games/FietsOfSofa/EndScreen.vue";
 import PreviousSentence from "~/components/Games/FietsOfSofa/PreviousSentence.vue";
@@ -110,6 +123,7 @@ import {
   type BestLookupStatus,
 } from "~/utils/fietsOfSofa";
 import { seoFor } from "~/utils/seo";
+import { speakDutch } from "~/utils/tts";
 
 useSeoMeta(seoFor("fiets-of-sofa", "Fiets of Sofa"));
 
@@ -135,6 +149,7 @@ const existingScoreId = ref<string | undefined>(undefined);
 const isSaved = ref(false);
 const isSaving = ref(false);
 const choicesGroup = ref<HTMLElement | null>(null);
+const voices = ref<SpeechSynthesisVoice[]>([]);
 
 let lockTimer: ReturnType<typeof setTimeout> | undefined;
 let roundToken = 0;
@@ -158,11 +173,30 @@ function clearLockTimer() {
   }
 }
 
+function loadVoices() {
+  if (typeof window === "undefined" || !window.speechSynthesis?.getVoices) {
+    return;
+  }
+  voices.value = window.speechSynthesis.getVoices();
+}
+
+function stopSpeaking() {
+  if (typeof window === "undefined") return;
+  window.speechSynthesis?.cancel?.();
+}
+
+function speakCurrentSentence() {
+  const sentence = currentSentence.value;
+  if (!sentence || !sentenceReady.value) return;
+  speakDutch(sentence.dutchSentence, voices.value);
+}
+
 function choose(guess: FietsOfSofaAnswer) {
   if (finished.value || locked.value || !sentenceReady.value) return;
   const sentence = currentSentence.value;
   if (!sentence) return;
 
+  stopSpeaking();
   const correct = isCorrect(sentence, guess);
   results.value.push({ guess, correct });
   if (correct) score.value += 1;
@@ -244,6 +278,7 @@ async function saveScore() {
 
 async function tryAgain() {
   roundToken += 1;
+  stopSpeaking();
   clearLockTimer();
   round.value = buildRound(fietsOfSofaSentences);
   currentIndex.value = 0;
@@ -263,5 +298,16 @@ async function tryAgain() {
   choicesGroup.value?.querySelector("button")?.focus();
 }
 
-onUnmounted(clearLockTimer);
+onMounted(() => {
+  loadVoices();
+  window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
+});
+
+onUnmounted(() => {
+  clearLockTimer();
+  if (typeof window !== "undefined") {
+    window.speechSynthesis?.removeEventListener?.("voiceschanged", loadVoices);
+    window.speechSynthesis?.cancel?.();
+  }
+});
 </script>
