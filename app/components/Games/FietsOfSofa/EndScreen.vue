@@ -12,7 +12,7 @@
     >
       <h2
         id="fiets-end-title"
-        class="text-center text-3xl font-bold uppercase text-main-orange md:text-5xl"
+        class="text-center text-2xl font-bold uppercase leading-tight text-main-orange sm:text-4xl md:text-5xl"
       >
         🎉 Gefeliciteerd 🎉
       </h2>
