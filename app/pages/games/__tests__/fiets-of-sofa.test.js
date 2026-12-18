@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h } from "vue";
+import { useNuxtApp } from "#app";
 import { createPinia, setActivePinia } from "pinia";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import FietsOfSofaPage from "~/pages/games/fiets-of-sofa.vue";
@@ -64,6 +66,36 @@ afterEach(() => {
 });
 
 describe("Fiets of Sofa page", () => {
+  it("reuses the server-seeded round during hydration instead of rebuilding a random one", async () => {
+    const seededRound = fietsOfSofaSentences.slice(0, 10);
+    const SeededPage = defineComponent({
+      setup() {
+        const nuxtApp = useNuxtApp();
+        nuxtApp.payload.state["$sfiets-of-sofa-round"] = [...seededRound];
+        return () => h(FietsOfSofaPage);
+      },
+    });
+    const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useUsers().userInfo = null;
+    vi.stubGlobal(
+      "$fetch",
+      vi.fn(async () => {
+        throw new Error("unexpected fetch");
+      }),
+    );
+
+    const wrapper = await mountSuspended(SeededPage, {
+      global: { plugins: [pinia], stubs },
+    });
+    randomSpy.mockRestore();
+
+    expect(sentenceOnScreen(wrapper).dutchSentence).toBe(
+      seededRound[0].dutchSentence,
+    );
+  });
+
   it("plays a logged-out full round and shows the 10th feedback in the end screen", async () => {
     const { wrapper, fetchMock } = await mountPage();
 

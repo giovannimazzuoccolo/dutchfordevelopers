@@ -92,6 +92,7 @@ import PreviousSentence from "~/components/Games/FietsOfSofa/PreviousSentence.vu
 import {
   fietsOfSofaSentences,
   type FietsOfSofaAnswer,
+  type FietsOfSofaSentence,
 } from "~/data/fietsOfSofa";
 import { REQUEST_STATUS } from "~/enums/serverRequests";
 import { useScores } from "~/store/scores";
@@ -113,7 +114,9 @@ const uScores = useScores();
 const { isLogged } = useUsers();
 const loggedIn = computed(() => isLogged());
 
-const round = ref(buildRound(fietsOfSofaSentences));
+const round = useState<FietsOfSofaSentence[]>("fiets-of-sofa-round", () =>
+  buildRound(fietsOfSofaSentences),
+);
 const currentIndex = ref(0);
 const score = ref(0);
 const streak = ref(0);
