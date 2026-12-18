@@ -44,24 +44,19 @@
 
       <div class="mx-auto flex max-w-3xl flex-col items-center gap-8 pb-8">
         <template v-if="currentSentence">
-          <div
-            data-testid="sentence-card"
-            class="flex min-h-28 w-full items-start justify-start"
-          >
-            <div
-              class="max-w-[85%] rounded-2xl rounded-tl-sm bg-main-orange/10 px-4 py-3 text-left shadow-sm dark:bg-main-orange/20"
-            >
-              <p
-                class="text-lg leading-relaxed text-gray-900 dark:text-white sm:text-xl md:text-2xl"
-              >
-                {{ currentSentence.dutchSentence }}
-              </p>
-            </div>
-          </div>
+          <SentenceBubble
+            :key="currentSentence.dutchSentence"
+            :text="currentSentence.dutchSentence"
+            :typing-ms="TYPING_MS"
+            @ready="sentenceReady = true"
+          />
 
           <div
             ref="choicesGroup"
-            class="flex items-center justify-center gap-6 sm:gap-10"
+            class="flex items-center justify-center gap-6 transition-opacity duration-200 sm:gap-10"
+            :class="
+              sentenceReady ? '' : 'pointer-events-none opacity-60'
+            "
             role="group"
             aria-label="Choose cycling weather or stay inside"
           >
@@ -93,6 +88,7 @@ import { computed, nextTick, onUnmounted, ref } from "vue";
 import ChoiceButton from "~/components/Games/FietsOfSofa/ChoiceButton.vue";
 import EndScreen from "~/components/Games/FietsOfSofa/EndScreen.vue";
 import PreviousSentence from "~/components/Games/FietsOfSofa/PreviousSentence.vue";
+import SentenceBubble from "~/components/Games/FietsOfSofa/SentenceBubble.vue";
 import {
   fietsOfSofaSentences,
   type FietsOfSofaAnswer,
@@ -103,6 +99,7 @@ import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import {
   INPUT_LOCK_MS,
+  TYPING_MS,
   buildRound,
   isCorrect,
   type BestLookupStatus,
@@ -125,6 +122,7 @@ const score = ref(0);
 const results = ref<GuessResult[]>([]);
 const finished = ref(false);
 const locked = ref(false);
+const sentenceReady = ref(false);
 const bestStatus = ref<BestLookupStatus>("not-needed");
 const pastScore = ref(0);
 const hasPastScore = ref(false);
@@ -156,13 +154,14 @@ function clearLockTimer() {
 }
 
 function choose(guess: FietsOfSofaAnswer) {
-  if (finished.value || locked.value) return;
+  if (finished.value || locked.value || !sentenceReady.value) return;
   const sentence = currentSentence.value;
   if (!sentence) return;
 
   const correct = isCorrect(sentence, guess);
   results.value.push({ guess, correct });
   if (correct) score.value += 1;
+  sentenceReady.value = false;
   currentIndex.value += 1;
 
   if (currentIndex.value >= round.value.length) {
@@ -247,6 +246,7 @@ async function tryAgain() {
   results.value = [];
   finished.value = false;
   locked.value = false;
+  sentenceReady.value = false;
   isSaved.value = false;
   isSaving.value = false;
   bestStatus.value = "not-needed";

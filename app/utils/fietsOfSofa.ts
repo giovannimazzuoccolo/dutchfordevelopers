@@ -2,6 +2,7 @@ import type { FietsOfSofaAnswer, FietsOfSofaSentence } from "~/data/fietsOfSofa"
 
 export const ROUND_SIZE = 10;
 export const INPUT_LOCK_MS = 300;
+export const TYPING_MS = 750;
 
 export const CHOICE_EMOJI: Record<FietsOfSofaAnswer, string> = {
   fiets: "🚲",

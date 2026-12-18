@@ -8,7 +8,7 @@ import { REQUEST_STATUS } from "~/enums/serverRequests";
 import { useScores } from "~/store/scores";
 import { useUsers } from "~/store/users";
 import { fietsOfSofaSentences } from "~/data/fietsOfSofa";
-import { INPUT_LOCK_MS } from "~/utils/fietsOfSofa";
+import { INPUT_LOCK_MS, TYPING_MS } from "~/utils/fietsOfSofa";
 
 const UIButtonStub = {
   props: ["disabled"],
@@ -29,12 +29,30 @@ const choiceNames = {
   sofa: "Sofa: stay inside",
 };
 
+function stubReducedMotion(reduced) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query) => ({
+      matches: reduced && String(query).includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 async function mountPage({
   loggedIn = false,
   attachTo,
   getBestScore,
   saveScore,
+  reducedMotion = true,
 } = {}) {
+  stubReducedMotion(reducedMotion);
   const pinia = createPinia();
   setActivePinia(pinia);
   useUsers().userInfo = loggedIn ? { user: { id: "u1" } } : null;
@@ -69,7 +87,9 @@ async function choose(wrapper, answer, advanceLock = true) {
     .findAll("button")
     .find((b) => b.attributes("aria-label") === label);
   await button.trigger("click");
-  await vi.advanceTimersByTimeAsync(advanceLock ? INPUT_LOCK_MS + 5 : 0);
+  await vi.advanceTimersByTimeAsync(
+    advanceLock ? Math.max(INPUT_LOCK_MS, TYPING_MS) + 5 : 0,
+  );
 }
 
 function findButton(wrapper, text) {
@@ -85,6 +105,7 @@ async function playAllCorrect(wrapper) {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("Fiets of Sofa page", () => {
@@ -101,6 +122,7 @@ describe("Fiets of Sofa page", () => {
       },
     });
     const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
+    stubReducedMotion(true);
     const pinia = createPinia();
     setActivePinia(pinia);
     useUsers().userInfo = null;
@@ -120,6 +142,59 @@ describe("Fiets of Sofa page", () => {
     } else {
       nuxtAppRef.payload.state["$sfiets-of-sofa-round"] = previousRound;
     }
+  });
+
+  it("animates the sentence like a WhatsApp message and ignores choices until it is revealed", async () => {
+    const { wrapper } = await mountPage({ reducedMotion: false });
+
+    expect(
+      wrapper.findAll(
+        '[data-testid="sentence-card"] [class*="animate-bounce"]',
+      ),
+    ).toHaveLength(3);
+    expect(wrapper.get('[role="group"]').classes()).toContain(
+      "pointer-events-none",
+    );
+
+    const first = sentenceOnScreen(wrapper);
+    await wrapper
+      .findAll("button")
+      .find((b) => b.attributes("aria-label") === choiceNames[first.answer])
+      .trigger("click");
+    expect(wrapper.text()).toContain("Sentence: 1 / 10");
+
+    await new Promise((resolve) => setTimeout(resolve, TYPING_MS + 80));
+    expect(
+      wrapper.findAll(
+        '[data-testid="sentence-card"] [class*="animate-bounce"]',
+      ),
+    ).toHaveLength(0);
+    expect(wrapper.get('[role="group"]').classes()).not.toContain(
+      "pointer-events-none",
+    );
+    expect(wrapper.get('[data-testid="sentence-text"]').classes()).toContain(
+      "sentence-text-in",
+    );
+
+    const second = sentenceOnScreen(wrapper);
+    await wrapper
+      .findAll("button")
+      .find((b) => b.attributes("aria-label") === choiceNames[second.answer])
+      .trigger("click");
+    expect(wrapper.text()).toContain("Sentence: 2 / 10");
+    expect(
+      wrapper.findAll(
+        '[data-testid="sentence-card"] [class*="animate-bounce"]',
+      ),
+    ).toHaveLength(3);
+
+    const third = sentenceOnScreen(wrapper);
+    await wrapper
+      .findAll("button")
+      .find((b) => b.attributes("aria-label") === choiceNames[third.answer])
+      .trigger("click");
+    expect(wrapper.text()).toContain("Sentence: 2 / 10");
+    wrapper.unmount();
   });
 
   it("plays a logged-out full round and shows the 10th feedback in the end screen", async () => {

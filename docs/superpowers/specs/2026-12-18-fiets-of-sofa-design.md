@@ -51,6 +51,7 @@ Add a short, friendly Dutch-reading mini-game to the games dashboard. A neighbou
 ### Sentence and choices
 
 - The sentence sits at the top inside a left-aligned WhatsApp-style speech bubble: rounded top-left corner, soft orange tint, left-aligned text. There is no avatar, name tag, wave emoji, or card heading. Every sentence already addresses Daan.
+- Each new sentence plays the same typing animation as De Detective. Three bouncing dots show for `TYPING_MS` (750 ms) inside the bubble sized to the hidden sentence so the layout does not jump. The sentence is available to screen readers during typing, then fades and slides in over 220 ms. Choices are dimmed and ignore input until the text is revealed. `prefers-reduced-motion: reduce` skips dots and reveal animation and marks the sentence ready immediately.
 - Two large emoji buttons sit centred beneath it: 🚲 **Fiets** and 🛋️ **Sofa**. They stay side by side down to a 360 px viewport and have large touch targets.
 - Accessible names are `Fiets: cycling weather` and `Sofa: stay inside`.
 - Hover on pointer devices shows an orange glow, slight lift and a short wiggle on the emoji. `:focus-visible` gets the same glow and motion plus a visible outline. `:active` gives a pressed scale. `prefers-reduced-motion: reduce` removes transforms and keyframes but keeps the glow and focus indicator.
@@ -129,7 +130,8 @@ New:
 
 - `app/pages/games/fiets-of-sofa.vue`: page frame, round state, input lock, live region, focus return, score lookup and saving, SEO meta.
 - `app/data/fietsOfSofa.ts`: `FietsOfSofaAnswer`, `FietsOfSofaSentence`, `fietsOfSofaSentences`.
-- `app/utils/fietsOfSofa.ts`: `ROUND_SIZE`, `INPUT_LOCK_MS`, `CHOICE_EMOJI`, `CHOICE_LABEL`, `BestLookupStatus`, `buildRound`, `isCorrect`.
+- `app/utils/fietsOfSofa.ts`: `ROUND_SIZE`, `INPUT_LOCK_MS`, `TYPING_MS`, `CHOICE_EMOJI`, `CHOICE_LABEL`, `BestLookupStatus`, `buildRound`, `isCorrect`.
+- `app/components/Games/FietsOfSofa/SentenceBubble.vue`: WhatsApp-style sentence bubble with typing dots, reveal animation and a `ready` event.
 - `app/components/Games/FietsOfSofa/ChoiceButton.vue`: emoji button with hover, focus and pressed feedback.
 - `app/components/Games/FietsOfSofa/PreviousSentence.vue`: feedback panel.
 - `app/components/Games/FietsOfSofa/EndScreen.vue`: finish overlay, last-sentence feedback, save and retry states.
@@ -149,6 +151,8 @@ Modified:
 - `PreviousSentence.vue` props: `sentence`, `guess`, `correct`, optional `label` (default "Previous sentence") and `live` (default true). Root has `data-testid="previous-sentence"`.
 - `EndScreen.vue` props: score, total, lastSentence, lastGuess, lastCorrect, isLoggedIn, bestStatus, pastScore, hasPastScore, saved, saving. Emits `save`, `retryBest`, `tryAgain`.
 - `ChoiceButton.vue` prop `answer`, emits `select`.
+- `SentenceBubble.vue` props `text` and optional `typingMs` (default 0), emits `ready`. Root has `data-testid="sentence-card"`; the text paragraph has `data-testid="sentence-text"`.
+- `TYPING_MS = 750` matches the Detective bubble typing duration.
 
 ### Styling and hydration
 
@@ -170,10 +174,10 @@ Modified:
 
 - Dataset tests: 20 entries, 10 Fiets and 10 Sofa, fields populated, every sentence addresses Daan, no Tom, unique text, no em or en dashes.
 - Helper tests: buildRound length, uniqueness, subset, no mutation, deterministic RNG, no forced 5/5 split; isCorrect; choice emojis.
-- Component tests: ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, absence of trail, description and copy controls, single Try again button when logged out, Save visibility including the saving state, lookup loading, error, Retry and ready states.
-- Page tests: hydration reuses server-seeded round; logged-out full round with delayed Previous sentence panel and 10th feedback in the overlay; input lock; focus return and reset on Try again; single POST on double-click Save with pending save ignored after Try again; logged-in loading to ready update of an existing row; lookup failure to Retry to new row creation.
-- Verified: `npm test` and `npm run build` pass.
-- Manual browser checks: 375 px mobile layout and overflow, bubble and choice layout, hover glow and wiggle, keyboard focus and Enter, rapid double click lock, reduced-motion behavior, end overlay fit, last-sentence feedback, no hydration console errors.
+- Component tests: SentenceBubble typing dots, delayed reveal and ready event, reduced-motion skip and zero typing duration; ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, absence of trail, description and copy controls, single Try again button when logged out, Save visibility including the saving state, lookup loading, error, Retry and ready states.
+- Page tests: hydration reuses server-seeded round; sentence typing gates choices until revealed; logged-out full round with delayed Previous sentence panel and 10th feedback in the overlay; input lock; focus return and reset on Try again; single POST on double-click Save with pending save ignored after Try again; logged-in loading to ready update of an existing row; lookup failure to Retry to new row creation.
+- Verified: `npm test` (18 files, 62 tests) and `npm run build` pass.
+- Manual browser checks: 375 px mobile layout and overflow, typing dots and reveal state, bubble and choice layout, hover glow and wiggle, keyboard focus and Enter, rapid double click lock, reduced-motion behavior, end overlay fit, last-sentence feedback, no hydration console errors, and the game card present on the dashboard after seeding the local database.
 - Manual logged-in saving and production seeding were not possible in this local environment. They are covered by integration tests and left to the owner.
 
 ## Handoff and owner review
