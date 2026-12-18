@@ -33,6 +33,12 @@ const cases = [
     name: "Bijvoemojilijk",
     description: "Play bijvoemojilijk, how many emojis you can guess?",
   },
+  {
+    slug: "fiets-of-sofa",
+    name: "Fiets of Sofa",
+    description:
+      "Play Fiets of Sofa: help Daan decide whether the weather is good for cycling or better spent on the sofa.",
+  },
 ] as const;
 
 describe("extractMetaFromVue", () => {

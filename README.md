@@ -150,6 +150,7 @@ npm run test:watch
 - **Passport**: Language passport game
 - **Bijvoeglijk**: Adjective learning game
 - **De/Het**: Grammar article learning game
+- **Fiets of Sofa**: Weather small talk — decide whether it is cycling weather or sofa weather.
 
 ## 📖 Learning Content
 
