@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { speakDutch } from "../tts";
+import { pickDutchVoice, speakDutch } from "../tts";
 
 class FakeUtterance {
   text: string;
@@ -89,13 +89,21 @@ describe("speakDutch", () => {
     expect(spoken[0].pitch).toBeGreaterThan(1);
   });
 
-  it("sets nl-NL when no Dutch voice is available", () => {
-    const { spoken } = stubSynth([{ lang: "en-US" }]);
+  it("returns no voice when none of the available voices is Dutch", () => {
+    const voices = [
+      { name: "Samantha", lang: "en-US" },
+      { name: "Daniel", lang: "en-GB" },
+    ] as SpeechSynthesisVoice[];
 
-    speakDutch("Hoi Daan");
+    expect(pickDutchVoice(voices)).toBeNull();
+  });
 
-    expect(spoken[0].voice).toBeNull();
-    expect(spoken[0].lang).toBe("nl-NL");
+  it("returns false without speaking when no Dutch voice is available", () => {
+    const { synth } = stubSynth([{ lang: "en-US" }]);
+
+    expect(speakDutch("Hoi Daan")).toBe(false);
+    expect(synth.cancel).not.toHaveBeenCalled();
+    expect(synth.speak).not.toHaveBeenCalled();
   });
 
   it("does nothing when speechSynthesis is unavailable", () => {

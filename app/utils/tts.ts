@@ -48,6 +48,20 @@ function dutchVoiceScore(voice: SpeechSynthesisVoice): number | null {
     return score;
 }
 
+export function pickDutchVoice(
+    voices: SpeechSynthesisVoice[],
+): SpeechSynthesisVoice | null {
+    return (
+        voices
+            .map((voice) => ({ voice, score: dutchVoiceScore(voice) }))
+            .filter(
+                (entry): entry is { voice: SpeechSynthesisVoice; score: number } =>
+                    entry.score !== null,
+            )
+            .sort((a, b) => b.score - a.score)[0]?.voice ?? null
+    );
+}
+
 export function speakDutch(
     text: string,
     voices: SpeechSynthesisVoice[] = [],
@@ -56,23 +70,17 @@ export function speakDutch(
 
     const synth = window.speechSynthesis;
     const available = voices.length ? voices : (synth.getVoices?.() ?? []);
-    const dutchVoice = available
-        .map((voice) => ({ voice, score: dutchVoiceScore(voice) }))
-        .filter(
-            (entry): entry is { voice: SpeechSynthesisVoice; score: number } =>
-                entry.score !== null,
-        )
-        .sort((a, b) => b.score - a.score)[0]?.voice;
+    const dutchVoice = pickDutchVoice(available);
+    if (!dutchVoice) return false;
 
-    const selectedName = (dutchVoice?.name || "").toLowerCase();
+    const selectedName = (dutchVoice.name || "").toLowerCase();
     const isMaleOnlyVoice =
-        !!dutchVoice &&
         MALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint)) &&
         !FEMALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint));
 
     const utterance = new SpeechSynthesisUtterance(text);
-    if (dutchVoice) utterance.voice = dutchVoice;
-    utterance.lang = dutchVoice?.lang || "nl-NL";
+    utterance.voice = dutchVoice;
+    utterance.lang = dutchVoice.lang;
     utterance.rate = 0.85;
     utterance.pitch = isMaleOnlyVoice ? 1.2 : 1;
 

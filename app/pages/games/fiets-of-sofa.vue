@@ -56,7 +56,7 @@
             size="large"
             @ready="sentenceReady = true"
           >
-            <template #actions>
+            <template v-if="dutchVoice" #actions>
               <button
                 type="button"
                 aria-label="Listen to the sentence in Dutch"
@@ -123,7 +123,7 @@ import {
   type BestLookupStatus,
 } from "~/utils/fietsOfSofa";
 import { seoFor } from "~/utils/seo";
-import { speakDutch } from "~/utils/tts";
+import { pickDutchVoice, speakDutch } from "~/utils/tts";
 
 useSeoMeta(seoFor("fiets-of-sofa", "Fiets of Sofa"));
 
@@ -150,8 +150,10 @@ const isSaved = ref(false);
 const isSaving = ref(false);
 const choicesGroup = ref<HTMLElement | null>(null);
 const voices = ref<SpeechSynthesisVoice[]>([]);
+const dutchVoice = computed(() => pickDutchVoice(voices.value));
 
 let lockTimer: ReturnType<typeof setTimeout> | undefined;
+let voiceRetry: ReturnType<typeof setTimeout> | undefined;
 let roundToken = 0;
 
 const currentSentence = computed(
@@ -187,7 +189,7 @@ function stopSpeaking() {
 
 function speakCurrentSentence() {
   const sentence = currentSentence.value;
-  if (!sentence || !sentenceReady.value) return;
+  if (!sentence || !sentenceReady.value || !dutchVoice.value) return;
   speakDutch(sentence.dutchSentence, voices.value);
 }
 
@@ -300,14 +302,30 @@ async function tryAgain() {
 
 onMounted(() => {
   loadVoices();
-  window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
+  if (window.speechSynthesis) {
+    window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    if (!dutchVoice.value) {
+      voiceRetry = setTimeout(() => {
+        voiceRetry = undefined;
+        loadVoices();
+      }, 500);
+    }
+  }
 });
 
 onUnmounted(() => {
   clearLockTimer();
-  if (typeof window !== "undefined") {
-    window.speechSynthesis?.removeEventListener?.("voiceschanged", loadVoices);
-    window.speechSynthesis?.cancel?.();
+  if (voiceRetry) {
+    clearTimeout(voiceRetry);
+    voiceRetry = undefined;
+  }
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    window.speechSynthesis.removeEventListener?.("voiceschanged", loadVoices);
+    if (window.speechSynthesis.onvoiceschanged === loadVoices) {
+      window.speechSynthesis.onvoiceschanged = null;
+    }
+    window.speechSynthesis.cancel?.();
   }
 });
 </script>

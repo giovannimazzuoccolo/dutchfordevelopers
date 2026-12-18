@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import { useNuxtApp } from "#app";
 import { createPinia, setActivePinia } from "pinia";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -50,13 +50,17 @@ const originalSpeechDescriptor = Object.getOwnPropertyDescriptor(
   "speechSynthesis",
 );
 
-function stubSpeechSynth() {
+function stubSpeechSynth(initialVoices = [{ lang: "en-US" }, { lang: "nl-NL" }]) {
   const spoken = [];
+  const listeners = {};
+  let currentVoices = initialVoices;
   const synth = {
     cancel: vi.fn(),
     speak: vi.fn((utterance) => spoken.push(utterance)),
-    getVoices: vi.fn(() => [{ lang: "en-US" }, { lang: "nl-NL" }]),
-    addEventListener: vi.fn(),
+    getVoices: vi.fn(() => currentVoices),
+    addEventListener: vi.fn((event, callback) => {
+      listeners[event] = callback;
+    }),
     removeEventListener: vi.fn(),
   };
   Object.defineProperty(window, "speechSynthesis", {
@@ -69,10 +73,18 @@ function stubSpeechSynth() {
       this.lang = "";
       this.voice = null;
       this.rate = 1;
+      this.pitch = 1;
     }
   }
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
-  return { synth, spoken };
+  return {
+    synth,
+    spoken,
+    setVoices(nextVoices) {
+      currentVoices = nextVoices;
+      listeners.voiceschanged?.();
+    },
+  };
 }
 
 async function mountPage({
@@ -250,6 +262,30 @@ describe("Fiets of Sofa page", () => {
     expect(spoken[0].text).toBe(sentence.dutchSentence);
     expect(spoken[0].lang).toBe("nl-NL");
     expect(spoken[0].voice?.lang).toBe("nl-NL");
+    wrapper.unmount();
+  });
+
+  it("hides the audio button until a Dutch voice is loaded", async () => {
+    const speech = stubSpeechSynth([{ name: "Samantha", lang: "en-US" }]);
+    const { wrapper } = await mountPage();
+
+    const selector =
+      'button[aria-label="Listen to the sentence in Dutch"]';
+    expect(wrapper.find(selector).exists()).toBe(false);
+
+    speech.setVoices([{ name: "Samantha", lang: "en-US" }]);
+    await nextTick();
+    expect(wrapper.find(selector).exists()).toBe(false);
+
+    speech.setVoices([
+      { name: "Xander", lang: "nl-NL" },
+      { name: "Ellen", lang: "nl-BE" },
+    ]);
+    await nextTick();
+    expect(wrapper.find(selector).exists()).toBe(true);
+
+    await wrapper.get(selector).trigger("click");
+    expect(speech.spoken[0].voice?.name).toBe("Ellen");
     wrapper.unmount();
   });
 
