@@ -32,8 +32,8 @@ const emit = defineEmits<{
 }>();
 
 const accessibleNames: Record<FietsOfSofaAnswer, string> = {
-  fiets: "Fiets — cycling weather",
-  sofa: "Sofa — stay inside",
+  fiets: "Fiets: cycling weather",
+  sofa: "Sofa: stay inside",
 };
 </script>
 

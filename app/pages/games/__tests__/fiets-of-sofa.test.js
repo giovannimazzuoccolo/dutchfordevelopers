@@ -9,8 +9,9 @@ import { fietsOfSofaSentences } from "~/data/fietsOfSofa";
 import { CHOICE_EMOJI, INPUT_LOCK_MS } from "~/utils/fietsOfSofa";
 
 const UIButtonStub = {
+  props: ["disabled"],
   emits: ["click"],
-  template: `<button type="button" @click="$emit('click')"><slot /></button>`,
+  template: `<button type="button" :disabled="disabled" @click="!disabled && $emit('click')"><slot /></button>`,
 };
 
 const stubs = {
@@ -22,11 +23,11 @@ const stubs = {
 };
 
 const choiceNames = {
-  fiets: "Fiets — cycling weather",
-  sofa: "Sofa — stay inside",
+  fiets: "Fiets: cycling weather",
+  sofa: "Sofa: stay inside",
 };
 
-async function mountPage({ loggedIn = false, fetchImpl } = {}) {
+async function mountPage({ loggedIn = false, fetchImpl, attachTo } = {}) {
   const pinia = createPinia();
   setActivePinia(pinia);
   useUsers().userInfo = loggedIn ? { user: { id: "u1" } } : null;
@@ -37,6 +38,7 @@ async function mountPage({ loggedIn = false, fetchImpl } = {}) {
     });
   vi.stubGlobal("$fetch", fetchMock);
   const wrapper = await mountSuspended(FietsOfSofaPage, {
+    ...(attachTo ? { attachTo } : {}),
     global: { plugins: [pinia], stubs },
   });
   return { wrapper, fetchMock };
@@ -68,10 +70,13 @@ afterEach(() => {
 describe("Fiets of Sofa page", () => {
   it("reuses the server-seeded round during hydration instead of rebuilding a random one", async () => {
     const seededRound = fietsOfSofaSentences.slice(0, 10);
+    let nuxtAppRef;
+    let previousRound;
     const SeededPage = defineComponent({
       setup() {
-        const nuxtApp = useNuxtApp();
-        nuxtApp.payload.state["$sfiets-of-sofa-round"] = [...seededRound];
+        nuxtAppRef = useNuxtApp();
+        previousRound = nuxtAppRef.payload.state["$sfiets-of-sofa-round"];
+        nuxtAppRef.payload.state["$sfiets-of-sofa-round"] = [...seededRound];
         return () => h(FietsOfSofaPage);
       },
     });
@@ -94,17 +99,28 @@ describe("Fiets of Sofa page", () => {
     expect(sentenceOnScreen(wrapper).dutchSentence).toBe(
       seededRound[0].dutchSentence,
     );
+
+    wrapper.unmount();
+    if (previousRound === undefined) {
+      delete nuxtAppRef.payload.state["$sfiets-of-sofa-round"];
+    } else {
+      nuxtAppRef.payload.state["$sfiets-of-sofa-round"] = previousRound;
+    }
   });
 
   it("plays a logged-out full round and shows the 10th feedback in the end screen", async () => {
     const { wrapper, fetchMock } = await mountPage();
 
     expect(wrapper.text()).toContain("Sentence: 1 / 10");
-    expect(wrapper.text()).toContain("Score: 0 · Streak: 0");
+    expect(wrapper.text()).toContain("Score: 0");
+    expect(wrapper.text().toLowerCase()).not.toContain("streak");
+    expect(wrapper.get('[data-testid="sentence-card"]').text()).not.toContain("👋");
     expect(sentenceOnScreen(wrapper)).toBeTruthy();
-    expect(wrapper.get('[data-testid="previous-sentence"]').text()).toContain(
-      "Your translation and explanation will appear here after your first guess.",
-    );
+    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    const liveRegion = wrapper.get('[data-testid="answer-live-region"]');
+    expect(liveRegion.attributes("aria-live")).toBe("polite");
+    expect(liveRegion.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toMatch(/[—–]/);
 
     vi.useFakeTimers();
     const expectedGuesses = [];
@@ -127,6 +143,11 @@ describe("Fiets of Sofa page", () => {
       await choose(wrapper, guess);
 
       if (i < 9) {
+        expect(
+          wrapper.find(
+            '[data-testid="answer-live-region"] [data-testid="previous-sentence"]',
+          ).exists(),
+        ).toBe(true);
         const panel = wrapper.get('[data-testid="previous-sentence"]');
         expect(panel.text()).toContain(sentence.translation);
         expect(panel.text()).toContain(sentence.explanation);
@@ -138,8 +159,9 @@ describe("Fiets of Sofa page", () => {
     const dialog = wrapper.get('[role="dialog"]');
     expect(dialog.text()).toContain("Gefeliciteerd");
     expect(dialog.text()).toContain("You got 9 out of 10 right.");
-    expect(dialog.text()).toContain("Best streak: 5");
     expect(dialog.text()).toContain(trail);
+    expect(dialog.text().toLowerCase()).not.toContain("streak");
+    expect(dialog.text()).not.toMatch(/[—–]/);
 
     const lastFeedback = wrapper.get('[data-testid="previous-sentence"]');
     expect(lastFeedback.text()).toContain("Last sentence");
@@ -154,8 +176,8 @@ describe("Fiets of Sofa page", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("ignores a rapid second choice during the input lock and resets on Try again", async () => {
-    const { wrapper } = await mountPage();
+  it("ignores a rapid second choice during the input lock, returns focus on Try again and resets", async () => {
+    const { wrapper } = await mountPage({ attachTo: document.body });
     vi.useFakeTimers();
 
     const first = sentenceOnScreen(wrapper);
@@ -188,10 +210,83 @@ describe("Fiets of Sofa page", () => {
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("Sentence: 1 / 10");
-    expect(wrapper.text()).toContain("Score: 0 · Streak: 0");
-    expect(wrapper.get('[data-testid="previous-sentence"]').text()).toContain(
-      "Your translation and explanation will appear here after your first guess.",
+    expect(wrapper.text()).toContain("Score: 0");
+    expect(wrapper.text().toLowerCase()).not.toContain("streak");
+    expect(wrapper.find('[data-testid="previous-sentence"]').exists()).toBe(false);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      choiceNames.fiets,
     );
+    wrapper.unmount();
+  });
+
+  it("saves only once on double click and ignores a pending save after Try again", async () => {
+    let resolvePost;
+    const postDeferred = new Promise((resolve) => {
+      resolvePost = resolve;
+    });
+    let postCount = 0;
+    const fetchMock = vi.fn(async (url, options) => {
+      if (url === "/api/auth/session") return { user: { id: "u1" } };
+      if (String(url).startsWith("/api/scores?")) {
+        return { success: true, data: [{ id: "score-1", score: "3" }] };
+      }
+      if (url === "/api/scores" && options?.method === "POST") {
+        postCount += 1;
+        return postDeferred;
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+
+    const { wrapper } = await mountPage({
+      loggedIn: true,
+      fetchImpl: fetchMock,
+    });
+    vi.useFakeTimers();
+
+    const playAllCorrect = async () => {
+      for (let i = 0; i < 10; i++) {
+        const sentence = sentenceOnScreen(wrapper);
+        await choose(wrapper, sentence.answer);
+      }
+    };
+
+    await playAllCorrect();
+    expect(wrapper.get('[role="dialog"]').text()).toContain(
+      "Your best score is 3 out of 10.",
+    );
+
+    const save = findButton(wrapper, "Save");
+    expect(save).toBeTruthy();
+    await save.trigger("click");
+    await save.trigger("click");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(postCount).toBe(1);
+    const saving = wrapper
+      .findAll("button")
+      .find((b) => b.text().includes("Saving"));
+    expect(saving).toBeTruthy();
+    expect(saving.attributes("disabled")).toBeDefined();
+
+    await findButton(wrapper, "Try again").trigger("click");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain("Sentence: 1 / 10");
+
+    resolvePost({ success: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain("Score: 0");
+
+    await playAllCorrect();
+    const dialog = wrapper.get('[role="dialog"]');
+    expect(dialog.text()).toContain("You got 10 out of 10 right.");
+    expect(dialog.text()).not.toContain("Saved!");
+    const secondSave = findButton(wrapper, "Save");
+    expect(secondSave).toBeTruthy();
+    await secondSave.trigger("click");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(postCount).toBe(2);
+    expect(wrapper.get('[role="dialog"]').text()).toContain("Saved!");
   });
 
   it("waits for the logged-in best-score lookup before saving an update to the existing row", async () => {

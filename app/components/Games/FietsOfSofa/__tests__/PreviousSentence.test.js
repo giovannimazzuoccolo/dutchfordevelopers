@@ -5,7 +5,7 @@ const sentence = {
   dutchSentence: "Hoi Daan, prima fietsweer vandaag, hè?",
   translation: "Hi Daan, perfect cycling weather today, isn't it?",
   answer: "fiets",
-  explanation: "Dry and calm — ideal cycling weather.",
+  explanation: "Dry and calm, ideal cycling weather.",
 };
 const sofaSentence = {
   dutchSentence: "Hè Daan, wat een hondenweer vandaag.",
@@ -15,15 +15,6 @@ const sofaSentence = {
 };
 
 describe("PreviousSentence", () => {
-  it("shows the placeholder before the first guess", () => {
-    const wrapper = mount(PreviousSentence);
-    expect(wrapper.text()).toContain("Previous sentence");
-    expect(wrapper.text()).toContain(
-      "Your translation and explanation will appear here after your first guess.",
-    );
-    expect(wrapper.find('[aria-live="polite"]').exists()).toBe(false);
-  });
-
   it("shows a correct verdict, translation and explanation in a polite live region", () => {
     const wrapper = mount(PreviousSentence, {
       props: { sentence, guess: "fiets", correct: true },

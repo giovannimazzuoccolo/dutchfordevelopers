@@ -14,7 +14,7 @@
         id="fiets-end-title"
         class="text-center text-2xl font-bold uppercase leading-tight text-main-orange sm:text-4xl md:text-5xl"
       >
-        🎉 Gefeliciteerd 🎉
+        Gefeliciteerd
       </h2>
 
       <template v-if="isLoggedIn">
@@ -64,9 +64,6 @@
       <p class="text-center text-lg font-bold text-white">
         You got {{ score }} out of {{ total }} right.
       </p>
-      <p class="text-center text-sm text-gray-300">
-        Best streak: {{ bestStreak }}
-      </p>
 
       <PreviousSentence
         :sentence="lastSentence"
@@ -79,7 +76,6 @@
       <p
         data-testid="result-trail"
         class="select-all text-center text-2xl tracking-[0.2em]"
-        aria-label="Your choices"
       >
         {{ trail }}
       </p>
@@ -90,7 +86,12 @@
         }}</UIButton>
         <template v-if="isLoggedIn && bestStatus === 'ready'">
           <p v-if="saved" class="px-4 py-2 font-bold text-white">Saved!</p>
-          <UIButton v-else-if="canSave" @click="emit('save')">Save</UIButton>
+          <UIButton
+            v-else-if="canSave"
+            :disabled="saving"
+            @click="emit('save')"
+            >{{ saving ? "Saving…" : "Save" }}</UIButton
+          >
         </template>
         <UIButton @click="emit('tryAgain')">Try again</UIButton>
       </div>
@@ -103,7 +104,7 @@
       >
         {{
           copyFailed
-            ? "Couldn't copy result — select the result above instead."
+            ? "Couldn't copy result. Select the result above instead."
             : copied
               ? "Result copied"
               : ""
@@ -127,7 +128,6 @@ const props = withDefaults(
   defineProps<{
     score: number;
     total: number;
-    bestStreak: number;
     guesses: FietsOfSofaAnswer[];
     lastSentence: FietsOfSofaSentence;
     lastGuess: FietsOfSofaAnswer;
@@ -137,6 +137,7 @@ const props = withDefaults(
     pastScore: number;
     hasPastScore: boolean;
     saved: boolean;
+    saving: boolean;
     description?: string;
   }>(),
   {
@@ -157,7 +158,7 @@ const copyFailed = ref(false);
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const shareText = computed(() =>
-  formatShareText(props.guesses, props.score, props.bestStreak),
+  formatShareText(props.guesses, props.score),
 );
 const trail = computed(() =>
   props.guesses.map((guess) => CHOICE_EMOJI[guess]).join(""),

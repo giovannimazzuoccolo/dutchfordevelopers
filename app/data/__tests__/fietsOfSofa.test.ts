@@ -12,6 +12,13 @@ describe("Fiets of Sofa dataset", () => {
       expect(sentence.answer === "fiets" || sentence.answer === "sofa").toBe(true);
       expect(sentence.translation.trim().length).toBeGreaterThan(0);
       expect(sentence.explanation.trim().length).toBeGreaterThan(0);
+      for (const text of [
+        sentence.dutchSentence,
+        sentence.translation,
+        sentence.explanation,
+      ]) {
+        expect(text).not.toMatch(/[—–]/);
+      }
     }
   });
 

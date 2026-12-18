@@ -35,15 +35,10 @@ export function isCorrect(
   return sentence.answer === guess;
 }
 
-export function nextStreak(streak: number, correct: boolean): number {
-  return correct ? streak + 1 : 0;
-}
-
 export function formatShareText(
   guesses: FietsOfSofaAnswer[],
   score: number,
-  bestStreak: number,
 ): string {
   const trail = guesses.map((guess) => CHOICE_EMOJI[guess]).join("");
-  return `Fiets of Sofa\n${trail}\n${score}/${guesses.length} correct · best streak ${bestStreak}`;
+  return `Fiets of Sofa\n${trail}\n${score}/${guesses.length} correct`;
 }

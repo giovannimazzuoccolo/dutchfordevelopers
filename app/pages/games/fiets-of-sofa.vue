@@ -6,7 +6,6 @@
         v-if="finished && lastAnswered"
         :score="score"
         :total="round.length"
-        :best-streak="bestStreak"
         :guesses="guesses"
         :last-sentence="lastAnswered.sentence"
         :last-guess="lastAnswered.guess"
@@ -16,6 +15,7 @@
         :past-score="pastScore"
         :has-past-score="hasPastScore"
         :saved="isSaved"
+        :saving="isSaving"
         description="Play Fiets of Sofa: help Daan decide whether the weather is good for cycling or better spent on the sofa."
         @save="saveScore"
         @retry-best="loadBestScore"
@@ -40,8 +40,7 @@
           >
         </p>
         <p>
-          Score: <strong>{{ score }}</strong> · Streak:
-          <strong>{{ streak }}</strong>
+          Score: <strong>{{ score }}</strong>
         </p>
       </div>
 
@@ -49,21 +48,21 @@
         <template v-if="currentSentence">
           <div
             data-testid="sentence-card"
-            class="flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-orange-200/70 bg-orange-50/70 px-5 py-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800/70 sm:px-8"
+            class="flex min-h-28 w-full items-start justify-start"
           >
-            <p
-              class="text-xs font-bold uppercase tracking-widest text-main-orange"
+            <div
+              class="max-w-[85%] rounded-2xl rounded-tl-sm bg-main-orange/10 px-4 py-3 text-left shadow-sm dark:bg-main-orange/20"
             >
-              👋 Daan
-            </p>
-            <p
-              class="text-xl font-semibold leading-snug text-gray-900 dark:text-white sm:text-2xl md:text-3xl"
-            >
-              {{ currentSentence.dutchSentence }}
-            </p>
+              <p
+                class="text-lg leading-relaxed text-gray-900 dark:text-white sm:text-xl md:text-2xl"
+              >
+                {{ currentSentence.dutchSentence }}
+              </p>
+            </div>
           </div>
 
           <div
+            ref="choicesGroup"
             class="flex items-center justify-center gap-6 sm:gap-10"
             role="group"
             aria-label="Choose cycling weather or stay inside"
@@ -73,19 +72,26 @@
           </div>
         </template>
 
-        <PreviousSentence
-          v-if="!finished"
-          :sentence="lastAnswered?.sentence ?? null"
-          :guess="lastAnswered?.guess ?? null"
-          :correct="lastAnswered?.correct ?? false"
-        />
+        <div
+          data-testid="answer-live-region"
+          aria-live="polite"
+          class="w-full"
+        >
+          <PreviousSentence
+            v-if="!finished && lastAnswered"
+            :sentence="lastAnswered.sentence"
+            :guess="lastAnswered.guess"
+            :correct="lastAnswered.correct"
+            :live="false"
+          />
+        </div>
       </div>
     </div>
   </SharedContainer>
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { computed, nextTick, onUnmounted, ref } from "vue";
 import ChoiceButton from "~/components/Games/FietsOfSofa/ChoiceButton.vue";
 import EndScreen from "~/components/Games/FietsOfSofa/EndScreen.vue";
 import PreviousSentence from "~/components/Games/FietsOfSofa/PreviousSentence.vue";
@@ -101,7 +107,6 @@ import {
   INPUT_LOCK_MS,
   buildRound,
   isCorrect,
-  nextStreak,
   type BestLookupStatus,
 } from "~/utils/fietsOfSofa";
 import { seoFor } from "~/utils/seo";
@@ -119,8 +124,6 @@ const round = useState<FietsOfSofaSentence[]>("fiets-of-sofa-round", () =>
 );
 const currentIndex = ref(0);
 const score = ref(0);
-const streak = ref(0);
-const bestStreak = ref(0);
 const results = ref<GuessResult[]>([]);
 const finished = ref(false);
 const locked = ref(false);
@@ -129,8 +132,11 @@ const pastScore = ref(0);
 const hasPastScore = ref(false);
 const existingScoreId = ref<string | undefined>(undefined);
 const isSaved = ref(false);
+const isSaving = ref(false);
+const choicesGroup = ref<HTMLElement | null>(null);
 
 let lockTimer: ReturnType<typeof setTimeout> | undefined;
+let roundToken = 0;
 
 const currentSentence = computed(
   () => round.value[currentIndex.value] ?? null,
@@ -161,8 +167,6 @@ function choose(guess: FietsOfSofaAnswer) {
   const correct = isCorrect(sentence, guess);
   results.value.push({ guess, correct });
   if (correct) score.value += 1;
-  streak.value = nextStreak(streak.value, correct);
-  bestStreak.value = Math.max(bestStreak.value, streak.value);
   currentIndex.value += 1;
 
   if (currentIndex.value >= round.value.length) {
@@ -182,14 +186,16 @@ function choose(guess: FietsOfSofaAnswer) {
 }
 
 async function loadBestScore() {
+  const token = roundToken;
   if (!isLogged()) {
-    bestStatus.value = "not-needed";
+    if (token === roundToken) bestStatus.value = "not-needed";
     return;
   }
 
   bestStatus.value = "loading";
   const rows =
     (await uScores.getScoreByGameAndCurrentUser("games/fiets-of-sofa")) ?? [];
+  if (token !== roundToken) return;
 
   if (uScores.request === REQUEST_STATUS.ERROR) {
     bestStatus.value = "error";
@@ -208,36 +214,52 @@ async function loadBestScore() {
 }
 
 async function saveScore() {
-  if (!isLogged() || bestStatus.value !== "ready" || isSaved.value) return;
+  if (
+    !isLogged() ||
+    bestStatus.value !== "ready" ||
+    isSaved.value ||
+    isSaving.value
+  ) {
+    return;
+  }
 
-  await uScores.saveScore(
-    "games/fiets-of-sofa",
-    score.value,
-    existingScoreId.value,
-  );
+  const token = roundToken;
+  isSaving.value = true;
+  try {
+    await uScores.saveScore(
+      "games/fiets-of-sofa",
+      score.value,
+      existingScoreId.value,
+    );
 
-  if (uScores.request === REQUEST_STATUS.SUCCESS) {
-    isSaved.value = true;
-    pastScore.value = score.value;
-    hasPastScore.value = true;
+    if (token === roundToken && uScores.request === REQUEST_STATUS.SUCCESS) {
+      isSaved.value = true;
+      pastScore.value = score.value;
+      hasPastScore.value = true;
+    }
+  } finally {
+    if (token === roundToken) isSaving.value = false;
   }
 }
 
-function tryAgain() {
+async function tryAgain() {
+  roundToken += 1;
   clearLockTimer();
   round.value = buildRound(fietsOfSofaSentences);
   currentIndex.value = 0;
   score.value = 0;
-  streak.value = 0;
-  bestStreak.value = 0;
   results.value = [];
   finished.value = false;
   locked.value = false;
   isSaved.value = false;
+  isSaving.value = false;
   bestStatus.value = "not-needed";
   pastScore.value = 0;
   hasPastScore.value = false;
   existingScoreId.value = undefined;
+
+  await nextTick();
+  choicesGroup.value?.querySelector("button")?.focus();
 }
 
 onUnmounted(clearLockTimer);

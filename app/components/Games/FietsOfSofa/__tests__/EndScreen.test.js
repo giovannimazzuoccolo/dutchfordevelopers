@@ -6,8 +6,9 @@ import EndScreen from "../EndScreen.vue";
 
 const stubs = {
   UIButton: {
+    props: ["disabled"],
     emits: ["click"],
-    template: `<button type="button" @click="$emit('click')"><slot /></button>`,
+    template: `<button type="button" :disabled="disabled" @click="!disabled && $emit('click')"><slot /></button>`,
   },
   NuxtLink: { template: "<a><slot /></a>" },
 };
@@ -24,17 +25,16 @@ const guesses = [
   "fiets",
 ];
 const trail = "🚲🚲🛋️🚲🛋️🚲🚲🛋️🚲🚲";
-const shareText = `Fiets of Sofa\n${trail}\n9/10 correct · best streak 5`;
+const shareText = `Fiets of Sofa\n${trail}\n9/10 correct`;
 const baseProps = {
   score: 9,
   total: 10,
-  bestStreak: 5,
   guesses,
   lastSentence: {
     dutchSentence: "Hoi Daan, prima fietsweer vandaag, hè?",
     translation: "Hi Daan, perfect cycling weather today, isn't it?",
     answer: "fiets",
-    explanation: "Dry and calm — ideal cycling weather.",
+    explanation: "Dry and calm, ideal cycling weather.",
   },
   lastGuess: "fiets",
   lastCorrect: true,
@@ -43,6 +43,7 @@ const baseProps = {
   pastScore: 0,
   hasPastScore: false,
   saved: false,
+  saving: false,
   description: "Play Fiets of Sofa: help Daan decide.",
 };
 
@@ -78,8 +79,8 @@ describe("EndScreen", () => {
 
     expect(dialog.text()).toContain("Gefeliciteerd");
     expect(dialog.text()).toContain("You got 9 out of 10 right.");
-    expect(dialog.text()).toContain("Best streak: 5");
     expect(dialog.text()).toContain(trail);
+    expect(dialog.text().toLowerCase()).not.toContain("streak");
 
     const lastSentence = wrapper.get('[data-testid="previous-sentence"]');
     expect(lastSentence.text()).toContain("Last sentence");
@@ -124,7 +125,7 @@ describe("EndScreen", () => {
     await flushPromises();
 
     expect(wrapper.text()).not.toContain("Copied!");
-    expect(wrapper.text()).toContain("Couldn't copy result");
+    expect(wrapper.text()).toContain("Couldn't copy result. Select the result above instead.");
     expect(wrapper.text()).toContain(trail);
     wrapper.unmount();
 
@@ -134,7 +135,7 @@ describe("EndScreen", () => {
     await flushPromises();
 
     expect(wrapper.text()).not.toContain("Copied!");
-    expect(wrapper.text()).toContain("Couldn't copy result");
+    expect(wrapper.text()).toContain("Couldn't copy result. Select the result above instead.");
     expect(wrapper.text()).toContain(trail);
   });
 
@@ -154,6 +155,14 @@ describe("EndScreen", () => {
     expect(wrapper.emitted("save")).toEqual([[]]);
     wrapper.unmount();
 
+    wrapper = await mountEndScreen({ ...loggedInReady, saving: true });
+    const saving = wrapper.findAll("button").find((b) => b.text().includes("Saving"));
+    expect(saving).toBeTruthy();
+    expect(saving.attributes("disabled")).toBeDefined();
+    await saving.trigger("click");
+    expect(wrapper.emitted("save")).toBeUndefined();
+    wrapper.unmount();
+
     wrapper = await mountEndScreen({ ...loggedInReady, pastScore: 9 });
     expect(wrapper.text()).toContain("Your best score is 9 out of 10.");
     expect(button(wrapper, "Save")).toBeUndefined();
@@ -169,7 +178,6 @@ describe("EndScreen", () => {
       hasPastScore: false,
       pastScore: 0,
       score: 0,
-      bestStreak: 0,
     });
     expect(wrapper.text()).toContain("No saved score yet.");
     expect(button(wrapper, "Save")).toBeUndefined();

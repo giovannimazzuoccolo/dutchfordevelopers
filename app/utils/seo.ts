@@ -33,7 +33,7 @@ export const seoDescriptions: Record<string, string> = {
   bijvoemojilijk:
     "Play Bijvoemojilijk: guess which emoji matches the Dutch adjective and build vocabulary — a playful adjective game for Dutch learners.",
   "fiets-of-sofa":
-    "Play Fiets of Sofa: read Daan's Dutch weather small talk and decide whether it's cycling weather or sofa weather — a free game for Dutch learners.",
+    "Play Fiets of Sofa: read Daan's Dutch weather small talk and decide whether it's cycling weather or sofa weather. A free game for Dutch learners.",
 };
 
 export function seoFor(key: string, title: string, ogType = "website") {

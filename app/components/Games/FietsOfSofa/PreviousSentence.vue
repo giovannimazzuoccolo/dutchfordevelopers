@@ -8,7 +8,6 @@
     </h2>
 
     <div
-      v-if="sentence && guess"
       :aria-live="live ? 'polite' : undefined"
       class="mt-2 flex flex-col gap-1.5"
     >
@@ -35,13 +34,6 @@
         {{ sentence.explanation }}
       </p>
     </div>
-
-    <p
-      v-else
-      class="mt-2 italic leading-relaxed text-gray-500 dark:text-gray-400"
-    >
-      Your translation and explanation will appear here after your first guess.
-    </p>
   </section>
 </template>
 
@@ -51,16 +43,13 @@ import { CHOICE_EMOJI, CHOICE_LABEL } from "~/utils/fietsOfSofa";
 
 const props = withDefaults(
   defineProps<{
-    sentence?: FietsOfSofaSentence | null;
-    guess?: FietsOfSofaAnswer | null;
-    correct?: boolean;
+    sentence: FietsOfSofaSentence;
+    guess: FietsOfSofaAnswer;
+    correct: boolean;
     label?: string;
     live?: boolean;
   }>(),
   {
-    sentence: null,
-    guess: null,
-    correct: false,
     label: "Previous sentence",
     live: true,
   },

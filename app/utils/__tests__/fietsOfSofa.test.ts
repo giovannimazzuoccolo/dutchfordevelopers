@@ -5,7 +5,6 @@ import {
   buildRound,
   formatShareText,
   isCorrect,
-  nextStreak,
 } from "../fietsOfSofa";
 
 function seeded(seed: number) {
@@ -40,19 +39,16 @@ describe("Fiets of Sofa helpers", () => {
     expect([...splits].some((count) => count !== 5)).toBe(true);
   });
 
-  it("checks answers and updates streaks", () => {
+  it("checks answers", () => {
     const fiets = fietsOfSofaSentences.find((s) => s.answer === "fiets")!;
     expect(isCorrect(fiets, "fiets")).toBe(true);
     expect(isCorrect(fiets, "sofa")).toBe(false);
-    expect(nextStreak(0, true)).toBe(1);
-    expect(nextStreak(3, true)).toBe(4);
-    expect(nextStreak(4, false)).toBe(0);
   });
 
-  it("formats the exact share text", () => {
+  it("formats the exact share text without a streak", () => {
     expect(CHOICE_EMOJI).toEqual({ fiets: "🚲", sofa: "🛋️" });
-    expect(formatShareText(["fiets", "fiets", "sofa"], 2, 2)).toBe(
-      "Fiets of Sofa\n🚲🚲🛋️\n2/3 correct · best streak 2",
+    expect(formatShareText(["fiets", "fiets", "sofa"], 2)).toBe(
+      "Fiets of Sofa\n🚲🚲🛋️\n2/3 correct",
     );
   });
 });
