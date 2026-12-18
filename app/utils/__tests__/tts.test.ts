@@ -66,27 +66,37 @@ describe("speakDutch", () => {
     expect(spoken[0].lang).toBe("nl-BE");
   });
 
-  it("prefers a female Dutch voice over a male nl-NL voice", () => {
+  it("prefers a male Dutch voice over a female Dutch voice", () => {
     const xander = { name: "Xander", lang: "nl-NL" } as SpeechSynthesisVoice;
     const ellen = { name: "Ellen", lang: "nl-BE" } as SpeechSynthesisVoice;
-    const { spoken } = stubSynth([xander, ellen]);
+    const { spoken } = stubSynth([ellen, xander]);
 
-    speakDutch("Hoi Daan", [xander, ellen]);
+    speakDutch("Hoi Daan", [ellen, xander]);
 
-    expect(spoken[0].voice?.name).toBe("Ellen");
-    expect(spoken[0].voice?.lang).toBe("nl-BE");
-    expect(spoken[0].lang).toBe("nl-BE");
+    expect(spoken[0].voice?.name).toBe("Xander");
+    expect(spoken[0].voice?.lang).toBe("nl-NL");
+    expect(spoken[0].lang).toBe("nl-NL");
     expect(spoken[0].pitch).toBe(1);
   });
 
-  it("raises pitch when only a male Dutch voice is available", () => {
-    const xander = { name: "Xander", lang: "nl-NL" } as SpeechSynthesisVoice;
-    const { spoken } = stubSynth([xander]);
+  it("ranks a male Dutch voice above a female nl-NL voice", () => {
+    const maarten = { name: "Maarten", lang: "nl-BE" } as SpeechSynthesisVoice;
+    const fenna = { name: "Fenna", lang: "nl-NL" } as SpeechSynthesisVoice;
+    const { spoken } = stubSynth([fenna, maarten]);
 
-    speakDutch("Hoi Daan", [xander]);
+    speakDutch("Hoi Daan", [fenna, maarten]);
 
-    expect(spoken[0].voice?.name).toBe("Xander");
-    expect(spoken[0].pitch).toBeGreaterThan(1);
+    expect(spoken[0].voice?.name).toBe("Maarten");
+  });
+
+  it("lowers pitch when only a female Dutch voice is available", () => {
+    const ellen = { name: "Ellen", lang: "nl-BE" } as SpeechSynthesisVoice;
+    const { spoken } = stubSynth([ellen]);
+
+    speakDutch("Hoi Daan", [ellen]);
+
+    expect(spoken[0].voice?.name).toBe("Ellen");
+    expect(spoken[0].pitch).toBeLessThan(1);
   });
 
   it("returns no voice when none of the available voices is Dutch", () => {

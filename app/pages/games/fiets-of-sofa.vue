@@ -48,7 +48,7 @@
             :key="currentSentence.dutchSentence"
             class="min-h-28"
             data-testid="sentence-card"
-            emoji="👧"
+            emoji="👨"
             :text="currentSentence.dutchSentence"
             :typing-ms="TYPING_MS"
             tone="speaker"

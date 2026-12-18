@@ -39,10 +39,10 @@ function dutchVoiceScore(voice: SpeechSynthesisVoice): number | null {
 
     const name = (voice.name || "").toLowerCase();
     let score = lang === "nl-nl" ? 20 : 10;
-    if (FEMALE_DUTCH_VOICE_HINTS.some((hint) => name.includes(hint))) {
+    if (MALE_DUTCH_VOICE_HINTS.some((hint) => name.includes(hint))) {
         score += 100;
     }
-    if (MALE_DUTCH_VOICE_HINTS.some((hint) => name.includes(hint))) {
+    if (FEMALE_DUTCH_VOICE_HINTS.some((hint) => name.includes(hint))) {
         score -= 100;
     }
     return score;
@@ -74,15 +74,15 @@ export function speakDutch(
     if (!dutchVoice) return false;
 
     const selectedName = (dutchVoice.name || "").toLowerCase();
-    const isMaleOnlyVoice =
-        MALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint)) &&
-        !FEMALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint));
+    const isFemaleOnlyVoice =
+        FEMALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint)) &&
+        !MALE_DUTCH_VOICE_HINTS.some((hint) => selectedName.includes(hint));
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = dutchVoice;
     utterance.lang = dutchVoice.lang;
     utterance.rate = 0.85;
-    utterance.pitch = isMaleOnlyVoice ? 1.2 : 1;
+    utterance.pitch = isFemaleOnlyVoice ? 0.85 : 1;
 
     synth.cancel();
     synth.speak(utterance);

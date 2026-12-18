@@ -250,7 +250,7 @@ describe("Fiets of Sofa page", () => {
     const sentence = sentenceOnScreen(wrapper);
 
     const avatar = wrapper.get('[data-testid="sentence-card"] > .rounded-full');
-    expect(avatar.text()).toBe("👧");
+    expect(avatar.text()).toBe("👨");
 
     const audioButton = wrapper.get(
       'button[aria-label="Listen to the sentence in Dutch"]',
@@ -285,7 +285,7 @@ describe("Fiets of Sofa page", () => {
     expect(wrapper.find(selector).exists()).toBe(true);
 
     await wrapper.get(selector).trigger("click");
-    expect(speech.spoken[0].voice?.name).toBe("Ellen");
+    expect(speech.spoken[0].voice?.name).toBe("Xander");
     wrapper.unmount();
   });
 
