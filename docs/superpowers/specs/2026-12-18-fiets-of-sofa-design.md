@@ -131,7 +131,7 @@ New:
 - `app/pages/games/fiets-of-sofa.vue`: page frame, round state, input lock, live region, focus return, score lookup and saving, SEO meta.
 - `app/data/fietsOfSofa.ts`: `FietsOfSofaAnswer`, `FietsOfSofaSentence`, `fietsOfSofaSentences`.
 - `app/utils/fietsOfSofa.ts`: `ROUND_SIZE`, `INPUT_LOCK_MS`, `TYPING_MS`, `CHOICE_EMOJI`, `CHOICE_LABEL`, `BestLookupStatus`, `buildRound`, `isCorrect`.
-- `app/components/Games/FietsOfSofa/SentenceBubble.vue`: WhatsApp-style sentence bubble with typing dots, reveal animation and a `ready` event.
+- `app/components/Games/SpeechBubble.vue`: shared speech bubble for De Detective and Fiets of Sofa. Optional avatar, speaker/detective tone, fit-content or full width, base or large text, typing dots, reveal animation and a `ready` event.
 - `app/components/Games/FietsOfSofa/ChoiceButton.vue`: emoji button with hover, focus and pressed feedback.
 - `app/components/Games/FietsOfSofa/PreviousSentence.vue`: feedback panel.
 - `app/components/Games/FietsOfSofa/EndScreen.vue`: finish overlay, last-sentence feedback, save and retry states.
@@ -151,7 +151,7 @@ Modified:
 - `PreviousSentence.vue` props: `sentence`, `guess`, `correct`, optional `label` (default "Previous sentence") and `live` (default true). Root has `data-testid="previous-sentence"`.
 - `EndScreen.vue` props: score, total, lastSentence, lastGuess, lastCorrect, isLoggedIn, bestStatus, pastScore, hasPastScore, saved, saving. Emits `save`, `retryBest`, `tryAgain`.
 - `ChoiceButton.vue` prop `answer`, emits `select`.
-- `SentenceBubble.vue` props `text` and optional `typingMs` (default 0), emits `ready`. Root has `data-testid="sentence-card"`; the text paragraph has `data-testid="sentence-text"`.
+- `SpeechBubble.vue` props: optional `emoji`, `text`, optional `translation`, `tone` (`detective` by default, `speaker` for the orange tint used by Fiets of Sofa), optional `typingMs` (default 0), `size` (`base` or `large`) and `fitContent` (max 85% width). Emits `ready`. The text paragraph has `data-testid="speech-bubble-text"`. De Detective keeps its avatar and full-width bubble; Fiets of Sofa passes `tone="speaker"`, `fit-content`, `size="large"` and no emoji, with `data-testid="sentence-card"` on the root.
 - `TYPING_MS = 750` matches the Detective bubble typing duration.
 
 ### Styling and hydration
@@ -174,9 +174,9 @@ Modified:
 
 - Dataset tests: 20 entries, 10 Fiets and 10 Sofa, fields populated, every sentence addresses Daan, no Tom, unique text, no em or en dashes.
 - Helper tests: buildRound length, uniqueness, subset, no mutation, deterministic RNG, no forced 5/5 split; isCorrect; choice emojis.
-- Component tests: SentenceBubble typing dots, delayed reveal and ready event, reduced-motion skip and zero typing duration; ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, absence of trail, description and copy controls, single Try again button when logged out, Save visibility including the saving state, lookup loading, error, Retry and ready states.
+- Component tests: shared SpeechBubble avatar, translation, optional avatar styling, typing dots, delayed reveal and ready event, reduced-motion skip and zero typing duration; ChoiceButton labels and emitted answers; PreviousSentence correct, incorrect, custom label and live toggle; EndScreen dialog semantics and focus, last-sentence feedback, absence of trail, description and copy controls, single Try again button when logged out, Save visibility including the saving state, lookup loading, error, Retry and ready states.
 - Page tests: hydration reuses server-seeded round; sentence typing gates choices until revealed; logged-out full round with delayed Previous sentence panel and 10th feedback in the overlay; input lock; focus return and reset on Try again; single POST on double-click Save with pending save ignored after Try again; logged-in loading to ready update of an existing row; lookup failure to Retry to new row creation.
-- Verified: `npm test` (18 files, 62 tests) and `npm run build` pass.
+- Verified: `npm test` (17 files, 63 tests) and `npm run build` pass.
 - Manual browser checks: 375 px mobile layout and overflow, typing dots and reveal state, bubble and choice layout, hover glow and wiggle, keyboard focus and Enter, rapid double click lock, reduced-motion behavior, end overlay fit, last-sentence feedback, no hydration console errors, and the game card present on the dashboard after seeding the local database.
 - Manual logged-in saving and production seeding were not possible in this local environment. They are covered by integration tests and left to the owner.
 

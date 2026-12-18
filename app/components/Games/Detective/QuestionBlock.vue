@@ -9,7 +9,7 @@
             :emoji="introParts.emoji"
             :text="introParts.text"
             :translation="disableTranslation ? phrases.en : undefined"
-            typing-ms="750"
+            :typing-ms="750"
             @ready="contextReady = true"
         />
         <div v-if="contextReady" class="flex flex-col gap-2 min-[640px]:pl-[52px]">
@@ -31,7 +31,7 @@
 </template>
 <script setup lang="ts">
 import type { DetectiveAct } from "~/data/detective";
-import SpeechBubble from "./SpeechBubble.vue";
+import SpeechBubble from "../SpeechBubble.vue";
 
 interface Phrases {
     en: string;

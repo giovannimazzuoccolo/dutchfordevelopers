@@ -16,13 +16,13 @@
       :text="answerParts.text"
       :translation="disableTranslation ? answers.en : undefined"
       tone="speaker"
-      typing-ms="750"
+      :typing-ms="750"
       @ready="replyReady = true"
     />
   </div>
 </template>
 <script setup lang="ts">
-import SpeechBubble from "./SpeechBubble.vue";
+import SpeechBubble from "../SpeechBubble.vue";
 
 interface Answers {
   en: string

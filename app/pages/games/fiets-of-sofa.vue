@@ -44,10 +44,15 @@
 
       <div class="mx-auto flex max-w-3xl flex-col items-center gap-8 pb-8">
         <template v-if="currentSentence">
-          <SentenceBubble
+          <SpeechBubble
             :key="currentSentence.dutchSentence"
+            class="min-h-28"
+            data-testid="sentence-card"
             :text="currentSentence.dutchSentence"
             :typing-ms="TYPING_MS"
+            tone="speaker"
+            fit-content
+            size="large"
             @ready="sentenceReady = true"
           />
 
@@ -88,7 +93,7 @@ import { computed, nextTick, onUnmounted, ref } from "vue";
 import ChoiceButton from "~/components/Games/FietsOfSofa/ChoiceButton.vue";
 import EndScreen from "~/components/Games/FietsOfSofa/EndScreen.vue";
 import PreviousSentence from "~/components/Games/FietsOfSofa/PreviousSentence.vue";
-import SentenceBubble from "~/components/Games/FietsOfSofa/SentenceBubble.vue";
+import SpeechBubble from "~/components/Games/SpeechBubble.vue";
 import {
   fietsOfSofaSentences,
   type FietsOfSofaAnswer,

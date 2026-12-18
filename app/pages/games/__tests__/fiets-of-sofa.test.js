@@ -172,9 +172,9 @@ describe("Fiets of Sofa page", () => {
     expect(wrapper.get('[role="group"]').classes()).not.toContain(
       "pointer-events-none",
     );
-    expect(wrapper.get('[data-testid="sentence-text"]').classes()).toContain(
-      "sentence-text-in",
-    );
+    expect(
+      wrapper.get('[data-testid="speech-bubble-text"]').classes(),
+    ).toContain("speech-text-in");
 
     const second = sentenceOnScreen(wrapper);
     await wrapper
